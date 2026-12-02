@@ -1,6 +1,10 @@
 
-const budgetKey = "budgetCategories";
+const monthlyBudgetKey = "smartBudgetMonthlyBudget";
+const budgetCategoriesKey = "budgetCategories";
 const expensesKey = "smartBudgetExpenses";
+const currencyKey = "smartBudgetCurrency";
+
+const defaultMonthlyBudget = 100000;
 
 const simulatorForm = document.getElementById("simulatorForm");
 const purchaseName = document.getElementById("purchaseName");
@@ -19,33 +23,129 @@ const simulationMessage = document.getElementById("simulationMessage");
 const applyButton = document.getElementById("applySimulation");
 const resetButton = document.getElementById("resetSimulation");
 
+const purchaseCurrencyLabel = document.getElementById("purchaseCurrencyLabel");
+
 let currentSimulation = null;
 
-function getBudget() {
-    const categories = JSON.parse(localStorage.getItem(budgetKey)) || [];
+// ==========================================
+// CURRENCY
+// ==========================================
 
-    return categories.reduce((total, category) => {
-        return total + Number(category.amount || 0);
-    }, 0);
+function getCurrency() {
+    const supportedCurrencies = ["PKR", "USD", "EUR", "GBP"];
+    const savedCurrency = localStorage.getItem(currencyKey);
+
+    return supportedCurrencies.includes(savedCurrency)
+        ? savedCurrency
+        : "PKR";
 }
 
+function formatCurrency(amount) {
+    const value = Number(amount) || 0;
+    const currency = getCurrency();
+
+    if (currency === "PKR") {
+        return `Rs. ${new Intl.NumberFormat("en-US", {
+            maximumFractionDigits: 2
+        }).format(value)}`;
+    }
+
+    return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency,
+        maximumFractionDigits: 2
+    }).format(value);
+}
+
+function updateCurrencyLabel() {
+    if (purchaseCurrencyLabel) {
+        purchaseCurrencyLabel.textContent =
+            getCurrency() === "PKR" ? "Rs." : getCurrency();
+    }
+}
+
+// ==========================================
+// LOCAL STORAGE
+// ==========================================
+
+function getStoredData(key) {
+    try {
+        const data = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        console.error(`Unable to read ${key}:`, error);
+        return [];
+    }
+}
+
+// ==========================================
+// GET MONTHLY BUDGET
+// ==========================================
+
+function getBudget() {
+    const storedBudget = Number(
+        localStorage.getItem(monthlyBudgetKey)
+    );
+
+    if (
+        Number.isFinite(storedBudget) &&
+        storedBudget > 0
+    ) {
+        return storedBudget;
+    }
+
+    return defaultMonthlyBudget;
+}
+
+// ==========================================
+// GET EXPENSES
+// ==========================================
+
 function getExpenses() {
-    return JSON.parse(localStorage.getItem(expensesKey)) || [];
+    return getStoredData(expensesKey);
 }
 
 function getTotalExpenses() {
-    const expenses = getExpenses();
-
-    return expenses.reduce((total, expense) => {
+    return getExpenses().reduce((total, expense) => {
         return total + Number(expense.amount || 0);
     }, 0);
 }
 
-function formatCurrency(amount) {
-    return "Rs. " + Number(amount).toLocaleString("en-PK", {
-        maximumFractionDigits: 2
+// ==========================================
+// LOAD BUDGET CATEGORIES
+// ==========================================
+
+function loadCategories() {
+    const categories = getStoredData(budgetCategoriesKey);
+    const previouslySelected = purchaseCategory.value;
+
+    purchaseCategory.innerHTML = "";
+
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = "Select Category";
+
+    purchaseCategory.appendChild(defaultOption);
+
+    categories.forEach(category => {
+        if (!category.name) return;
+
+        const option = document.createElement("option");
+
+        option.value = category.name;
+        option.textContent = category.name;
+
+        purchaseCategory.appendChild(option);
     });
+
+    if (categories.some(category => category.name === previouslySelected)) {
+        purchaseCategory.value = previouslySelected;
+    }
 }
+
+// ==========================================
+// UPDATE SUMMARY
+// ==========================================
 
 function updateSummary() {
     const budget = getBudget();
@@ -56,8 +156,16 @@ function updateSummary() {
     simulatorExpenses.textContent = formatCurrency(expenses);
     simulatorBalance.textContent = formatCurrency(balance);
 
-    return { budget, expenses, balance };
+    return {
+        budget,
+        expenses,
+        balance
+    };
 }
+
+// ==========================================
+// RESET SIMULATION RESULTS
+// ==========================================
 
 function resetResults() {
     const { balance } = updateSummary();
@@ -70,17 +178,27 @@ function resetResults() {
         "This is a hypothetical result. Your actual expenses will not change unless you explicitly apply the simulation.";
 
     currentSimulation = null;
+
     applyButton.disabled = true;
 }
 
-simulatorForm.addEventListener("submit", (event) => {
+// ==========================================
+// SIMULATE PURCHASE
+// ==========================================
+
+simulatorForm.addEventListener("submit", event => {
     event.preventDefault();
 
     const name = purchaseName.value.trim();
     const category = purchaseCategory.value;
     const amount = Number(purchaseAmount.value);
 
-    if (!name || !category || !Number.isFinite(amount) || amount <= 0) {
+    if (
+        !name ||
+        !category ||
+        !Number.isFinite(amount) ||
+        amount <= 0
+    ) {
         alert("Please enter a valid purchase name, category, and amount.");
         return;
     }
@@ -112,6 +230,10 @@ simulatorForm.addEventListener("submit", (event) => {
     applyButton.disabled = false;
 });
 
+// ==========================================
+// APPLY SIMULATION
+// ==========================================
+
 applyButton.addEventListener("click", () => {
     if (!currentSimulation) {
         alert("Please simulate a purchase first.");
@@ -125,7 +247,10 @@ applyButton.addEventListener("click", () => {
         ...currentSimulation
     });
 
-    localStorage.setItem(expensesKey, JSON.stringify(expenses));
+    localStorage.setItem(
+        expensesKey,
+        JSON.stringify(expenses)
+    );
 
     alert("Purchase successfully added to your expenses.");
 
@@ -133,9 +258,41 @@ applyButton.addEventListener("click", () => {
     resetResults();
 });
 
+// ==========================================
+// RESET SIMULATION
+// ==========================================
+
 resetButton.addEventListener("click", () => {
     simulatorForm.reset();
     resetResults();
 });
 
+// ==========================================
+// CROSS-TAB UPDATES
+// ==========================================
+
+window.addEventListener("storage", event => {
+    if (
+        event.key === null ||
+        [
+            monthlyBudgetKey,
+            budgetCategoriesKey,
+            expensesKey,
+            currencyKey
+        ].includes(event.key)
+    ) {
+        updateCurrencyLabel();
+        loadCategories();
+        resetResults();
+    }
+});
+
+// ==========================================
+// INITIALIZE SIMULATOR
+// ==========================================
+
+updateCurrencyLabel();
+loadCategories();
 resetResults();
+
+console.log("SmartBudget Spending Simulator connected!");

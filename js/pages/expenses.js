@@ -8,7 +8,9 @@ import {
 // SMARTBUDGET - EXPENSE MANAGER
 // ==========================================
 
-// HTML elements
+const currencyKey = "smartBudgetCurrency";
+const expensesKey = "smartBudgetExpenses";
+
 const expenseForm = document.getElementById("expenseForm");
 const expenseTitleInput = document.getElementById("expenseTitle");
 const expenseAmountInput = document.getElementById("expenseAmount");
@@ -23,19 +25,63 @@ const totalExpensesElement = document.getElementById("totalExpenses");
 const monthlyExpensesElement = document.getElementById("monthlyExpenses");
 const transactionCountElement = document.getElementById("transactionCount");
 
+const expenseCurrencyLabel = document.getElementById("expenseCurrencyLabel");
+
+// ==========================================
+// CURRENCY
+// ==========================================
+
+function getCurrency() {
+    const supportedCurrencies = ["PKR", "USD", "EUR", "GBP"];
+    const savedCurrency = localStorage.getItem(currencyKey);
+
+    return supportedCurrencies.includes(savedCurrency)
+        ? savedCurrency
+        : "PKR";
+}
+
+function formatCurrency(amount) {
+    const value = Number(amount) || 0;
+    const currency = getCurrency();
+
+    if (currency === "PKR") {
+        return `Rs. ${new Intl.NumberFormat("en-US", {
+            maximumFractionDigits: 2
+        }).format(value)}`;
+    }
+
+    return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency,
+        maximumFractionDigits: 2
+    }).format(value);
+}
+
+function updateCurrencyLabels() {
+    if (expenseCurrencyLabel) {
+        expenseCurrencyLabel.textContent =
+            getCurrency() === "PKR" ? "Rs." : getCurrency();
+    }
+}
+
 // ==========================================
 // LOCAL STORAGE
 // ==========================================
 
-let expenses = JSON.parse(
-    localStorage.getItem("smartBudgetExpenses")
-) || [];
+let expenses = [];
+
+try {
+    const storedExpenses = JSON.parse(
+        localStorage.getItem(expensesKey)
+    );
+
+    expenses = Array.isArray(storedExpenses) ? storedExpenses : [];
+} catch (error) {
+    console.error("Unable to load expenses:", error);
+}
 
 function saveExpenses() {
-    localStorage.setItem(
-        "smartBudgetExpenses",
-        JSON.stringify(expenses)
-    );
+    localStorage.setItem(expensesKey, JSON.stringify(expenses));
 }
 
 // ==========================================
@@ -43,16 +89,14 @@ function saveExpenses() {
 // ==========================================
 
 function displayExpenses() {
-
     expenseTableBody.innerHTML = "";
 
     const searchText = expenseSearch.value.toLowerCase().trim();
     const selectedCategory = categoryFilter.value;
 
     const filteredExpenses = expenses.filter(function(expense) {
-
         const matchesSearch =
-            expense.title.toLowerCase().includes(searchText);
+            String(expense.title || "").toLowerCase().includes(searchText);
 
         const matchesCategory =
             selectedCategory === "" ||
@@ -62,7 +106,6 @@ function displayExpenses() {
     });
 
     if (filteredExpenses.length === 0) {
-
         const row = document.createElement("tr");
         const cell = document.createElement("td");
 
@@ -71,12 +114,10 @@ function displayExpenses() {
 
         row.appendChild(cell);
         expenseTableBody.appendChild(row);
-
         return;
     }
 
     filteredExpenses.forEach(function(expense) {
-
         const row = document.createElement("tr");
 
         const titleCell = document.createElement("td");
@@ -89,8 +130,7 @@ function displayExpenses() {
         dateCell.textContent = formatDate(expense.date);
 
         const amountCell = document.createElement("td");
-        amountCell.textContent =
-            `Rs. ${Number(expense.amount).toLocaleString("en-PK")}`;
+        amountCell.textContent = formatCurrency(expense.amount);
 
         const actionsCell = document.createElement("td");
         actionsCell.classList.add("expense-actions");
@@ -117,11 +157,10 @@ function displayExpenses() {
 
         expenseTableBody.appendChild(row);
 
-        // ==================================
         // EDIT EXPENSE
-        // ==================================
-
         editButton.addEventListener("click", async function() {
+            const currencyLabel =
+                getCurrency() === "PKR" ? "Rs." : getCurrency();
 
             const result = await showEditModal({
                 title: "Edit Expense",
@@ -134,7 +173,7 @@ function displayExpenses() {
                     },
                     {
                         name: "amount",
-                        label: "Amount (Rs.)",
+                        label: `Amount (${currencyLabel})`,
                         value: expense.amount,
                         type: "number"
                     },
@@ -185,15 +224,10 @@ function displayExpenses() {
             saveExpenses();
             displayExpenses();
             updateExpenseSummary();
-
         });
 
-        // ==================================
         // DELETE EXPENSE
-        // ==================================
-
         deleteButton.addEventListener("click", async function() {
-
             const confirmed = await showDeleteModal(
                 `Are you sure you want to delete "${expense.title}"?`
             );
@@ -205,11 +239,8 @@ function displayExpenses() {
             saveExpenses();
             displayExpenses();
             updateExpenseSummary();
-
         });
-
     });
-
 }
 
 // ==========================================
@@ -217,7 +248,6 @@ function displayExpenses() {
 // ==========================================
 
 function formatDate(dateString) {
-
     const date = new Date(dateString + "T00:00:00");
 
     return date.toLocaleDateString("en-GB", {
@@ -225,7 +255,6 @@ function formatDate(dateString) {
         month: "short",
         year: "numeric"
     });
-
 }
 
 // ==========================================
@@ -233,9 +262,8 @@ function formatDate(dateString) {
 // ==========================================
 
 function updateExpenseSummary() {
-
     const totalExpenses = expenses.reduce(
-        (total, expense) => total + Number(expense.amount),
+        (total, expense) => total + Number(expense.amount || 0),
         0
     );
 
@@ -246,7 +274,6 @@ function updateExpenseSummary() {
 
     const monthlyExpenses = expenses
         .filter(function(expense) {
-
             const expenseDate = new Date(
                 expense.date + "T00:00:00"
             );
@@ -255,21 +282,15 @@ function updateExpenseSummary() {
                 expenseDate.getMonth() === currentMonth &&
                 expenseDate.getFullYear() === currentYear
             );
-
         })
         .reduce(
-            (total, expense) => total + Number(expense.amount),
+            (total, expense) => total + Number(expense.amount || 0),
             0
         );
 
-    totalExpensesElement.textContent =
-        `Rs. ${totalExpenses.toLocaleString("en-PK")}`;
-
-    monthlyExpensesElement.textContent =
-        `Rs. ${monthlyExpenses.toLocaleString("en-PK")}`;
-
+    totalExpensesElement.textContent = formatCurrency(totalExpenses);
+    monthlyExpensesElement.textContent = formatCurrency(monthlyExpenses);
     transactionCountElement.textContent = expenses.length;
-
 }
 
 // ==========================================
@@ -277,7 +298,6 @@ function updateExpenseSummary() {
 // ==========================================
 
 expenseForm.addEventListener("submit", function(event) {
-
     event.preventDefault();
 
     const title = expenseTitleInput.value.trim();
@@ -311,7 +331,6 @@ expenseForm.addEventListener("submit", function(event) {
     updateExpenseSummary();
 
     expenseForm.reset();
-
 });
 
 // ==========================================
@@ -322,9 +341,37 @@ expenseSearch.addEventListener("input", displayExpenses);
 categoryFilter.addEventListener("change", displayExpenses);
 
 // ==========================================
+// CURRENCY CHANGE LISTENER
+// ==========================================
+
+window.addEventListener("storage", function(event) {
+    if (event.key === currencyKey || event.key === null) {
+        updateCurrencyLabels();
+        displayExpenses();
+        updateExpenseSummary();
+    }
+
+    if (event.key === expensesKey || event.key === null) {
+        try {
+            const storedExpenses = JSON.parse(
+                localStorage.getItem(expensesKey)
+            );
+
+            expenses = Array.isArray(storedExpenses) ? storedExpenses : [];
+        } catch (error) {
+            expenses = [];
+        }
+
+        displayExpenses();
+        updateExpenseSummary();
+    }
+});
+
+// ==========================================
 // INITIAL PAGE LOAD
 // ==========================================
 
+updateCurrencyLabels();
 displayExpenses();
 updateExpenseSummary();
 

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -89,24 +88,15 @@
 
                         <div class="form-group">
                             <label for="expenseTitle">Expense Title</label>
-                            <input
-                                type="text"
-                                id="expenseTitle"
-                                placeholder="Enter expense name"
-                                required
-                            >
+                            <input type="text" id="expenseTitle" placeholder="Enter expense name" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="expenseAmount">Amount (Rs.)</label>
-                            <input
-                                type="number"
-                                id="expenseAmount"
-                                placeholder="Enter amount"
-                                min="1"
-                                step="0.01"
-                                required
-                            >
+                            <label for="expenseAmount">
+                                Amount (<span id="expenseCurrencyLabel">Rs.</span>)
+                            </label>
+                            <input type="number" id="expenseAmount" placeholder="Enter amount" min="1" step="0.01"
+                                required>
                         </div>
 
                         <div class="form-group">
@@ -124,11 +114,7 @@
 
                         <div class="form-group">
                             <label for="expenseDate">Date</label>
-                            <input
-                                type="date"
-                                id="expenseDate"
-                                required
-                            >
+                            <input type="date" id="expenseDate" required>
                         </div>
 
                         <button type="submit" class="primary-btn">
@@ -148,11 +134,7 @@
 
                         <div class="expense-filters">
 
-                            <input
-                                type="search"
-                                id="expenseSearch"
-                                placeholder="Search expenses..."
-                            >
+                            <input type="search" id="expenseSearch" placeholder="Search expenses...">
 
                             <select id="categoryFilter">
                                 <option value="">All Categories</option>
@@ -203,4 +185,5 @@
     <script type="module" src="../js/pages/expenses.js"></script>
 
 </body>
+
 </html>

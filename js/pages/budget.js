@@ -8,32 +8,105 @@ import {
 // SMARTBUDGET - BUDGET PLANNER
 // ==========================================
 
-const monthlyBudget = 100000;
+const budgetKey = "smartBudgetMonthlyBudget";
+const categoriesKey = "budgetCategories";
+const currencyKey = "smartBudgetCurrency";
+
+const defaultMonthlyBudget = 100000;
+
+const monthlyBudgetForm = document.getElementById("monthlyBudgetForm");
+const monthlyBudgetInput = document.getElementById("monthlyBudgetInput");
 
 const budgetForm = document.getElementById("budgetForm");
 const categoryNameInput = document.getElementById("categoryName");
 const categoryAmountInput = document.getElementById("categoryAmount");
 
+const monthlyBudgetElement = document.getElementById("monthlyBudget");
 const totalAllocatedElement = document.getElementById("totalAllocated");
 const remainingBudgetElement = document.getElementById("remainingBudget");
 
 const categoryList = document.getElementById("categoryList");
 
+const budgetCurrencyCode = document.getElementById("budgetCurrencyCode");
+const categoryCurrencyCode = document.getElementById("categoryCurrencyCode");
+
+// ==========================================
+// CURRENCY
+// ==========================================
+
+function getCurrency() {
+    const supportedCurrencies = ["PKR", "USD", "EUR", "GBP"];
+    const savedCurrency = localStorage.getItem(currencyKey);
+
+    return supportedCurrencies.includes(savedCurrency)
+        ? savedCurrency
+        : "PKR";
+}
+
+function formatCurrency(amount) {
+    return new Intl.NumberFormat("en", {
+        style: "currency",
+        currency: getCurrency(),
+        maximumFractionDigits: 2
+    }).format(Number(amount) || 0);
+}
+
+function updateCurrencyLabels() {
+    const currency = getCurrency();
+
+    if (budgetCurrencyCode) {
+        budgetCurrencyCode.textContent = currency;
+    }
+
+    if (categoryCurrencyCode) {
+        categoryCurrencyCode.textContent = currency;
+    }
+
+    // Update the edit modal currency label on future edits.
+}
+
 // ==========================================
 // LOCAL STORAGE
 // ==========================================
 
-let categories = JSON.parse(
-    localStorage.getItem("budgetCategories")
-) || [];
+function getStoredCategories() {
+    try {
+        const stored = JSON.parse(localStorage.getItem(categoriesKey));
+        return Array.isArray(stored) ? stored : [];
+    } catch (error) {
+        console.error("Unable to load budget categories:", error);
+        return [];
+    }
+}
 
+function getStoredBudget() {
+    const stored = localStorage.getItem(budgetKey);
+
+    if (stored === null) {
+        localStorage.setItem(budgetKey, defaultMonthlyBudget);
+        return defaultMonthlyBudget;
+    }
+
+    const amount = Number(stored);
+
+    return Number.isFinite(amount) && amount > 0
+        ? amount
+        : defaultMonthlyBudget;
+}
+
+let categories = getStoredCategories();
+let monthlyBudget = getStoredBudget();
 let totalAllocated = 0;
 
 function saveCategories() {
     localStorage.setItem(
-        "budgetCategories",
+        categoriesKey,
         JSON.stringify(categories)
     );
+}
+
+function saveMonthlyBudget() {
+    localStorage.setItem(budgetKey, String(monthlyBudget));
 }
 
 // ==========================================
@@ -43,6 +116,13 @@ function saveCategories() {
 function displayCategories() {
 
     categoryList.innerHTML = "";
+
+    if (categories.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.textContent = "No budget categories added yet.";
+        categoryList.appendChild(emptyMessage);
+        return;
+    }
 
     categories.forEach(function (category) {
 
@@ -63,8 +143,7 @@ function displayCategories() {
         actions.classList.add("category-actions");
 
         const amount = document.createElement("strong");
-        amount.textContent =
-            `Rs. ${Number(category.amount).toLocaleString("en-PK")}`;
+        amount.textContent = formatCurrency(category.amount);
 
         const editButton = document.createElement("button");
         editButton.type = "button";
@@ -94,7 +173,7 @@ function displayCategories() {
                     },
                     {
                         name: "amount",
-                        label: "Planned Amount (Rs.)",
+                        label: `Planned Amount (${getCurrency()})`,
                         value: category.amount,
                         type: "number"
                     }
@@ -160,19 +239,53 @@ function displayCategories() {
 function updateBudgetSummary() {
 
     totalAllocated = categories.reduce(
-        (total, category) => total + Number(category.amount),
+        (total, category) => total + Number(category.amount || 0),
         0
     );
 
     const remainingBudget = monthlyBudget - totalAllocated;
 
-    totalAllocatedElement.textContent =
-        `Rs. ${totalAllocated.toLocaleString("en-PK")}`;
+    monthlyBudgetElement.textContent = formatCurrency(monthlyBudget);
+    totalAllocatedElement.textContent = formatCurrency(totalAllocated);
+    remainingBudgetElement.textContent = formatCurrency(remainingBudget);
 
-    remainingBudgetElement.textContent =
-        `Rs. ${remainingBudget.toLocaleString("en-PK")}`;
+    monthlyBudgetInput.value = monthlyBudget;
 
 }
+
+// ==========================================
+// UPDATE MONTHLY BUDGET
+// ==========================================
+
+monthlyBudgetForm.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    const newBudget = Number(monthlyBudgetInput.value);
+
+    if (
+        !Number.isFinite(newBudget) ||
+        newBudget <= 0
+    ) {
+        alert("Please enter a valid monthly budget.");
+        return;
+    }
+
+    if (newBudget < totalAllocated) {
+        alert(
+            "Your monthly budget cannot be less than the total allocated amount."
+        );
+        return;
+    }
+
+    monthlyBudget = newBudget;
+
+    saveMonthlyBudget();
+    updateBudgetSummary();
+
+    alert("Monthly budget updated successfully.");
+
+});
 
 // ==========================================
 // ADD CATEGORY
@@ -191,6 +304,15 @@ budgetForm.addEventListener("submit", function (event) {
         categoryAmount <= 0
     ) {
         alert("Please enter a valid category name and amount.");
+        return;
+    }
+
+    const duplicateCategory = categories.some(function (category) {
+        return category.name.toLowerCase() === categoryName.toLowerCase();
+    });
+
+    if (duplicateCategory) {
+        alert("This budget category already exists.");
         return;
     }
 
@@ -213,9 +335,24 @@ budgetForm.addEventListener("submit", function (event) {
 });
 
 // ==========================================
+// CURRENCY CHANGE LISTENER
+// ==========================================
+
+window.addEventListener("storage", function (event) {
+
+    if (event.key === currencyKey || event.key === null) {
+        updateCurrencyLabels();
+        displayCategories();
+        updateBudgetSummary();
+    }
+
+});
+
+// ==========================================
 // INITIAL PAGE LOAD
 // ==========================================
 
+updateCurrencyLabels();
 displayCategories();
 updateBudgetSummary();
 

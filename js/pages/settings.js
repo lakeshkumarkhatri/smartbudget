@@ -1,11 +1,19 @@
 
 const profileKey = "smartBudgetProfile";
 const currencyKey = "smartBudgetCurrency";
+const monthlyBudgetKey = "smartBudgetMonthlyBudget";
 
 const dataKeys = [
     "budgetCategories",
+    monthlyBudgetKey,
     "smartBudgetExpenses",
     "smartBudgetSavings"
+];
+
+const allStorageKeys = [
+    ...dataKeys,
+    profileKey,
+    currencyKey
 ];
 
 const userName = document.getElementById("userName");
@@ -20,22 +28,27 @@ const importFile = document.getElementById("importFile");
 const resetDataBtn = document.getElementById("resetDataBtn");
 const currentCurrency = document.getElementById("currentCurrency");
 
-// Load saved profile
+const currencyNames = {
+    PKR: "Pakistani Rupee (PKR)",
+    USD: "US Dollar (USD)",
+    EUR: "Euro (EUR)",
+    GBP: "British Pound (GBP)"
+};
+
 function loadProfile() {
     try {
         const profile = JSON.parse(localStorage.getItem(profileKey));
 
-        if (profile) {
-            userName.value = profile.name || "SmartBudget User";
-            userEmail.value = profile.email || "";
-        }
+        userName.value = profile?.name || "SmartBudget User";
+        userEmail.value = profile?.email || "";
     } catch (error) {
         console.error("Unable to load profile:", error);
+        userName.value = "SmartBudget User";
+        userEmail.value = "";
     }
 }
 
-// Save profile
-saveProfileBtn.addEventListener("click", () => {
+function saveProfile() {
     const name = userName.value.trim();
     const email = userEmail.value.trim();
 
@@ -49,135 +62,176 @@ saveProfileBtn.addEventListener("click", () => {
         return;
     }
 
-    const profile = { name, email };
+    try {
+        localStorage.setItem(
+            profileKey,
+            JSON.stringify({ name, email })
+        );
 
-    localStorage.setItem(profileKey, JSON.stringify(profile));
+        alert("Profile saved successfully!");
+    } catch (error) {
+        console.error("Unable to save profile:", error);
+        alert("Unable to save your profile.");
+    }
+}
 
-    alert("Profile saved successfully!");
-});
-
-// Currency names
-const currencyNames = {
-    PKR: "Pakistani Rupee (PKR)",
-    USD: "US Dollar (USD)",
-    EUR: "Euro (EUR)",
-    GBP: "British Pound (GBP)"
-};
-
-// Load saved currency
 function loadCurrency() {
     const savedCurrency = localStorage.getItem(currencyKey) || "PKR";
 
-    currency.value = savedCurrency;
+    currency.value = Object.hasOwn(currencyNames, savedCurrency)
+        ? savedCurrency
+        : "PKR";
+
     updateCurrencyInformation();
 }
 
-// Update currency information
 function updateCurrencyInformation() {
     currentCurrency.textContent =
-        currencyNames[currency.value] || currency.value;
+        currencyNames[currency.value] || currencyNames.PKR;
 }
 
-// Save currency
-saveCurrencyBtn.addEventListener("click", () => {
-    localStorage.setItem(currencyKey, currency.value);
+function saveCurrency() {
+    if (!Object.hasOwn(currencyNames, currency.value)) {
+        alert("Please select a valid currency.");
+        return;
+    }
 
-    updateCurrencyInformation();
+    try {
+        localStorage.setItem(currencyKey, currency.value);
+        updateCurrencyInformation();
 
-    alert("Currency preference saved successfully!");
-});
+        alert("Currency preference saved successfully!");
+    } catch (error) {
+        console.error("Unable to save currency:", error);
+        alert("Unable to save your currency preference.");
+    }
+}
 
-// Export application data
-exportDataBtn.addEventListener("click", () => {
-    const backup = {};
+// Export all SmartBudget data, including the monthly budget.
+function exportData() {
+    try {
+        const backup = {};
 
-    backup[profileKey] = localStorage.getItem(profileKey);
-    backup[currencyKey] = localStorage.getItem(currencyKey);
+        allStorageKeys.forEach(key => {
+            backup[key] = localStorage.getItem(key);
+        });
 
-    dataKeys.forEach(key => {
-        backup[key] = localStorage.getItem(key);
-    });
+        const backupFile = new Blob(
+            [JSON.stringify(backup, null, 4)],
+            { type: "application/json" }
+        );
 
-    const backupFile = new Blob(
-        [JSON.stringify(backup, null, 4)],
-        { type: "application/json" }
-    );
+        const downloadURL = URL.createObjectURL(backupFile);
+        const link = document.createElement("a");
 
-    const downloadURL = URL.createObjectURL(backupFile);
-    const link = document.createElement("a");
+        link.href = downloadURL;
+        link.download = "smartbudget-backup.json";
 
-    link.href = downloadURL;
-    link.download = "smartbudget-backup.json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
 
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+        setTimeout(() => URL.revokeObjectURL(downloadURL), 1000);
+    } catch (error) {
+        console.error("Export failed:", error);
+        alert("Unable to export your SmartBudget data.");
+    }
+}
 
-    URL.revokeObjectURL(downloadURL);
-});
-
-// Open file picker
-importDataBtn.addEventListener("click", () => {
+function openImportPicker() {
     importFile.click();
-});
+}
 
-// Validate imported application data
+// Convert exported JSON strings into values for validation.
+function parseBackupValue(value) {
+    if (typeof value === "string") {
+        return JSON.parse(value);
+    }
+
+    return value;
+}
+
 function validateBackup(backup) {
-    if (!backup || typeof backup !== "object" || Array.isArray(backup)) {
+    if (
+        !backup ||
+        typeof backup !== "object" ||
+        Array.isArray(backup)
+    ) {
         return false;
     }
 
-    for (const key of dataKeys) {
-        if (backup[key] !== null && backup[key] !== undefined) {
-            let value = backup[key];
+    // Validate category, expense and savings arrays.
+    const arrayKeys = [
+        "budgetCategories",
+        "smartBudgetExpenses",
+        "smartBudgetSavings"
+    ];
 
-            if (typeof value === "string") {
-                try {
-                    value = JSON.parse(value);
-                } catch {
+    for (const key of arrayKeys) {
+        if (
+            Object.hasOwn(backup, key) &&
+            backup[key] !== null
+        ) {
+            try {
+                if (!Array.isArray(parseBackupValue(backup[key]))) {
                     return false;
                 }
-            }
-
-            if (!Array.isArray(value)) {
-                return false;
-            }
-        }
-    }
-
-    if (backup[profileKey] !== null && backup[profileKey] !== undefined) {
-        let profile = backup[profileKey];
-
-        if (typeof profile === "string") {
-            try {
-                profile = JSON.parse(profile);
             } catch {
                 return false;
             }
         }
+    }
 
-        if (
-            !profile ||
-            typeof profile !== "object" ||
-            Array.isArray(profile)
-        ) {
+    // Validate monthly budget.
+    if (
+        Object.hasOwn(backup, monthlyBudgetKey) &&
+        backup[monthlyBudgetKey] !== null
+    ) {
+        const budget = Number(backup[monthlyBudgetKey]);
+
+        if (!Number.isFinite(budget) || budget <= 0) {
             return false;
         }
     }
 
-    if (backup[currencyKey] !== null && backup[currencyKey] !== undefined) {
-        const savedCurrency = backup[currencyKey];
+    // Validate profile.
+    if (
+        Object.hasOwn(backup, profileKey) &&
+        backup[profileKey] !== null
+    ) {
+        try {
+            const profile = parseBackupValue(backup[profileKey]);
 
-        if (!["PKR", "USD", "EUR", "GBP"].includes(savedCurrency)) {
+            if (
+                !profile ||
+                typeof profile !== "object" ||
+                Array.isArray(profile) ||
+                typeof profile.name !== "string" ||
+                typeof profile.email !== "string"
+            ) {
+                return false;
+            }
+        } catch {
             return false;
         }
+    }
+
+    // Validate currency.
+    if (
+        Object.hasOwn(backup, currencyKey) &&
+        backup[currencyKey] !== null &&
+        !Object.values(currencyNames).some(value =>
+            value.startsWith(String(backup[currencyKey]))
+        ) &&
+        !["PKR", "USD", "EUR", "GBP"].includes(backup[currencyKey])
+    ) {
+        return false;
     }
 
     return true;
 }
 
-// Import backup file
-importFile.addEventListener("change", async () => {
+async function importBackup() {
     const file = importFile.files[0];
 
     if (!file) return;
@@ -188,69 +242,70 @@ importFile.addEventListener("change", async () => {
 
         if (!validateBackup(backup)) {
             alert("Invalid backup file. Please select a valid SmartBudget backup.");
-            importFile.value = "";
             return;
         }
 
         const confirmed = confirm(
-            "Importing this backup will replace your current saved data. Continue?"
+            "Importing this backup will replace matching saved data. Continue?"
         );
 
-        if (!confirmed) {
-            importFile.value = "";
-            return;
-        }
+        if (!confirmed) return;
 
-        const keys = [...dataKeys, profileKey, currencyKey];
+        allStorageKeys.forEach(key => {
+            if (!Object.hasOwn(backup, key)) return;
 
-        keys.forEach(key => {
-            if (Object.prototype.hasOwnProperty.call(backup, key)) {
-                const value = backup[key];
+            const value = backup[key];
 
-                if (value === null) {
-                    localStorage.removeItem(key);
-                } else if (value !== undefined) {
-                    localStorage.setItem(
-                        key,
-                        typeof value === "string"
-                            ? value
-                            : JSON.stringify(value)
-                    );
-                }
+            if (value === null) {
+                localStorage.removeItem(key);
+            } else if (value !== undefined) {
+                localStorage.setItem(key, String(value));
             }
         });
-
-        alert("Data imported successfully!");
 
         loadProfile();
         loadCurrency();
 
+        alert("SmartBudget data imported successfully!");
+
     } catch (error) {
         console.error("Import failed:", error);
         alert("Unable to import the backup file.");
+    } finally {
+        importFile.value = "";
     }
+}
 
-    importFile.value = "";
-});
-
-// Reset application data
-resetDataBtn.addEventListener("click", () => {
+function resetApplication() {
     const confirmed = confirm(
-        "Are you sure you want to reset SmartBudget? This will permanently delete your saved profile, preferences, budgets, expenses, and savings goals."
+        "Are you sure you want to reset SmartBudget? This will permanently delete your profile, currency preferences, monthly budget, categories, expenses, and savings goals."
     );
 
     if (!confirmed) return;
 
-    [...dataKeys, profileKey, currencyKey].forEach(key => {
-        localStorage.removeItem(key);
-    });
+    try {
+        allStorageKeys.forEach(key => {
+            localStorage.removeItem(key);
+        });
 
-    alert("SmartBudget data has been reset.");
+        loadProfile();
+        loadCurrency();
 
-    loadProfile();
-    loadCurrency();
-});
+        alert("SmartBudget data has been reset.");
+    } catch (error) {
+        console.error("Reset failed:", error);
+        alert("Unable to reset all application data.");
+    }
+}
 
-// Initialize settings
+// Event listeners
+saveProfileBtn.addEventListener("click", saveProfile);
+saveCurrencyBtn.addEventListener("click", saveCurrency);
+exportDataBtn.addEventListener("click", exportData);
+importDataBtn.addEventListener("click", openImportPicker);
+importFile.addEventListener("change", importBackup);
+resetDataBtn.addEventListener("click", resetApplication);
+
+// Initialize settings.
 loadProfile();
 loadCurrency();
