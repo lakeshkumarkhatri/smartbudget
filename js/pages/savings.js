@@ -5,6 +5,7 @@ import {
 } from "../components/action-modals.js";
 
 const storageKey = "smartBudgetSavings";
+const currencyKey = "smartBudgetCurrency";
 
 const savingsForm = document.getElementById("savingsForm");
 const goalList = document.getElementById("goalList");
@@ -18,21 +19,114 @@ const targetAmount = document.getElementById("targetAmount");
 const currentSavings = document.getElementById("currentSavings");
 const goalDeadline = document.getElementById("goalDeadline");
 
-let goals = JSON.parse(localStorage.getItem(storageKey)) || [];
+const targetCurrencyLabel = document.getElementById("targetCurrencyLabel");
+const currentCurrencyLabel = document.getElementById("currentCurrencyLabel");
 
-function saveGoals() {
-    localStorage.setItem(storageKey, JSON.stringify(goals));
+// ==========================================
+// CURRENCY
+// ==========================================
+
+function getCurrency() {
+    const supportedCurrencies = ["PKR", "USD", "EUR", "GBP"];
+    const savedCurrency = localStorage.getItem(currencyKey);
+
+    return supportedCurrencies.includes(savedCurrency)
+        ? savedCurrency
+        : "PKR";
+}
+
+function getCurrencyLabel() {
+    return getCurrency() === "PKR" ? "Rs." : getCurrency();
 }
 
 function formatCurrency(amount) {
-    return "Rs. " + Number(amount).toLocaleString("en-PK", {
+    const value = Number(amount) || 0;
+    const currency = getCurrency();
+
+    if (currency === "PKR") {
+        return `Rs. ${new Intl.NumberFormat("en-US", {
+            maximumFractionDigits: 2
+        }).format(value)}`;
+    }
+
+    return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency,
         maximumFractionDigits: 2
+    }).format(value);
+}
+
+function updateCurrencyLabels() {
+    const label = getCurrencyLabel();
+
+    if (targetCurrencyLabel) {
+        targetCurrencyLabel.textContent = label;
+    }
+
+    if (currentCurrencyLabel) {
+        currentCurrencyLabel.textContent = label;
+    }
+}
+
+// ==========================================
+// LOAD AND SAVE GOALS
+// ==========================================
+
+function loadGoals() {
+    try {
+        const storedData = JSON.parse(localStorage.getItem(storageKey));
+
+        return Array.isArray(storedData)
+            ? storedData.filter(goal =>
+                goal &&
+                goal.id !== undefined &&
+                typeof goal.name === "string" &&
+                Number.isFinite(Number(goal.target)) &&
+                Number.isFinite(Number(goal.current))
+            )
+            : [];
+    } catch (error) {
+        console.error("Unable to load savings goals:", error);
+        return [];
+    }
+}
+
+let goals = loadGoals();
+
+function saveGoals() {
+    try {
+        localStorage.setItem(storageKey, JSON.stringify(goals));
+    } catch (error) {
+        console.error("Unable to save savings goals:", error);
+        alert("Unable to save your changes. Please check your browser storage.");
+    }
+}
+
+// ==========================================
+// ESCAPE HTML
+// ==========================================
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+
+        return entities[character];
     });
 }
 
+// ==========================================
+// UPDATE SUMMARY
+// ==========================================
+
 function updateSummary() {
     const totalSavings = goals.reduce((total, goal) => {
-        return total + Number(goal.current);
+        return total + Number(goal.current || 0);
     }, 0);
 
     const activeGoals = goals.filter(goal => {
@@ -51,6 +145,10 @@ function updateSummary() {
     remainingTargetElement.textContent = formatCurrency(remainingTarget);
 }
 
+// ==========================================
+// DISPLAY GOALS
+// ==========================================
+
 function displayGoals() {
     goalList.innerHTML = "";
 
@@ -65,7 +163,7 @@ function displayGoals() {
         return;
     }
 
-    goals.forEach((goal) => {
+    goals.forEach(goal => {
         const target = Number(goal.target);
         const saved = Number(goal.current);
 
@@ -84,7 +182,7 @@ function displayGoals() {
                 <div>
                     <h4>${escapeHTML(goal.name)}</h4>
                     <p>Target: ${formatCurrency(target)}</p>
-                    <p>Deadline: ${escapeHTML(goal.deadline)}</p>
+                    <p>Deadline: ${escapeHTML(goal.deadline || "Not set")}</p>
                 </div>
                 <strong>${percentage.toFixed(1)}%</strong>
             </div>
@@ -121,10 +219,10 @@ function displayGoals() {
         const [addButton, editButton, deleteButton] =
             goalItem.querySelectorAll("button");
 
+        addButton.disabled = completed;
+
         addButton.addEventListener("click", () => addSavings(goal.id));
-
         editButton.addEventListener("click", () => editGoal(goal.id));
-
         deleteButton.addEventListener("click", () => deleteGoal(goal.id));
 
         goalList.appendChild(goalItem);
@@ -133,21 +231,11 @@ function displayGoals() {
     updateSummary();
 }
 
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => {
-        const entities = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        };
+// ==========================================
+// ADD SAVINGS GOAL
+// ==========================================
 
-        return entities[character];
-    });
-}
-
-savingsForm.addEventListener("submit", (event) => {
+savingsForm.addEventListener("submit", event => {
     event.preventDefault();
 
     const name = goalName.value.trim();
@@ -183,17 +271,28 @@ savingsForm.addEventListener("submit", (event) => {
     currentSavings.value = 0;
 });
 
+// ==========================================
+// ADD SAVINGS TO GOAL
+// ==========================================
+
 async function addSavings(id) {
     const goal = goals.find(item => item.id === id);
 
     if (!goal) return;
+
+    const remaining = Number(goal.target) - Number(goal.current);
+
+    if (remaining <= 0) {
+        alert("This savings goal has already been completed.");
+        return;
+    }
 
     const result = await showEditModal({
         title: "Add Savings",
         fields: [
             {
                 name: "amount",
-                label: "Amount to Add (PKR)",
+                label: `Amount to Add (${getCurrencyLabel()})`,
                 type: "number",
                 value: "",
                 min: 0.01
@@ -210,16 +309,27 @@ async function addSavings(id) {
         return;
     }
 
+    if (amount > remaining) {
+        alert(`You can add a maximum of ${formatCurrency(remaining)} to complete this goal.`);
+        return;
+    }
+
     goal.current = Number(goal.current) + amount;
 
     saveGoals();
     displayGoals();
 }
 
+// ==========================================
+// EDIT SAVINGS GOAL
+// ==========================================
+
 async function editGoal(id) {
     const goal = goals.find(item => item.id === id);
 
     if (!goal) return;
+
+    const currencyLabel = getCurrencyLabel();
 
     const result = await showEditModal({
         title: "Edit Savings Goal",
@@ -232,15 +342,17 @@ async function editGoal(id) {
             },
             {
                 name: "target",
-                label: "Target Amount (PKR)",
+                label: `Target Amount (${currencyLabel})`,
                 type: "number",
-                value: String(goal.target)
+                value: String(goal.target),
+                min: 0.01
             },
             {
                 name: "current",
-                label: "Current Savings (PKR)",
+                label: `Current Savings (${currencyLabel})`,
                 type: "number",
-                value: String(goal.current)
+                value: String(goal.current),
+                min: 0
             },
             {
                 name: "deadline",
@@ -253,22 +365,24 @@ async function editGoal(id) {
 
     if (!result) return;
 
+    const name = result.name.trim();
     const target = Number(result.target);
     const current = Number(result.current);
 
     if (
-        !result.name.trim() ||
+        !name ||
         !Number.isFinite(target) ||
         !Number.isFinite(current) ||
         target <= 0 ||
         current < 0 ||
+        current > target ||
         !result.deadline
     ) {
-        alert("Please enter valid goal details.");
+        alert("Please enter valid goal details. Current savings cannot exceed the target amount.");
         return;
     }
 
-    goal.name = result.name.trim();
+    goal.name = name;
     goal.target = target;
     goal.current = current;
     goal.deadline = result.deadline;
@@ -276,6 +390,10 @@ async function editGoal(id) {
     saveGoals();
     displayGoals();
 }
+
+// ==========================================
+// DELETE SAVINGS GOAL
+// ==========================================
 
 async function deleteGoal(id) {
     const goal = goals.find(item => item.id === id);
@@ -294,4 +412,27 @@ async function deleteGoal(id) {
     displayGoals();
 }
 
+// ==========================================
+// CROSS-TAB UPDATES
+// ==========================================
+
+window.addEventListener("storage", event => {
+    if (event.key === storageKey || event.key === null) {
+        goals = loadGoals();
+        displayGoals();
+    }
+
+    if (event.key === currencyKey || event.key === null) {
+        updateCurrencyLabels();
+        displayGoals();
+    }
+});
+
+// ==========================================
+// INITIAL PAGE LOAD
+// ==========================================
+
+updateCurrencyLabels();
 displayGoals();
+
+console.log("SmartBudget Savings Goals connected!");

@@ -1,5 +1,6 @@
 
 const storageKey = "smartBudgetExpenses";
+const currencyKey = "smartBudgetCurrency";
 
 const totalSpendingElement = document.getElementById("totalSpending");
 const highestCategoryElement = document.getElementById("highestCategory");
@@ -20,13 +21,39 @@ const categoryColors = {
 };
 
 function getExpenses() {
-    return JSON.parse(localStorage.getItem(storageKey)) || [];
+    try {
+        const storedData = JSON.parse(localStorage.getItem(storageKey));
+        return Array.isArray(storedData) ? storedData : [];
+    } catch (error) {
+        console.error("Unable to load expenses:", error);
+        return [];
+    }
+}
+
+function getCurrency() {
+    const savedCurrency = localStorage.getItem(currencyKey);
+    const supportedCurrencies = ["PKR", "USD", "EUR", "GBP"];
+
+    return supportedCurrencies.includes(savedCurrency)
+        ? savedCurrency
+        : "PKR";
 }
 
 function formatCurrency(amount) {
-    return "Rs. " + Number(amount).toLocaleString("en-PK", {
+    const value = Number(amount) || 0;
+    const selectedCurrency = getCurrency();
+
+    if (selectedCurrency === "PKR") {
+        return `Rs. ${new Intl.NumberFormat("en-US", {
+            maximumFractionDigits: 2
+        }).format(value)}`;
+    }
+
+    return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: selectedCurrency,
         maximumFractionDigits: 2
-    });
+    }).format(value);
 }
 
 function escapeHTML(value) {
@@ -46,15 +73,20 @@ function escapeHTML(value) {
 function calculateAnalysis() {
     const expenses = getExpenses();
 
-    const totalSpending = expenses.reduce((total, expense) => {
-        return total + Number(expense.amount || 0);
+    const validExpenses = expenses.filter(expense => {
+        const amount = Number(expense?.amount);
+        return Number.isFinite(amount) && amount > 0;
+    });
+
+    const totalSpending = validExpenses.reduce((total, expense) => {
+        return total + Number(expense.amount);
     }, 0);
 
     const categoryTotals = {};
 
-    expenses.forEach(expense => {
-        const category = expense.category || "Other";
-        const amount = Number(expense.amount) || 0;
+    validExpenses.forEach(expense => {
+        const category = String(expense.category || "Other").trim() || "Other";
+        const amount = Number(expense.amount);
 
         categoryTotals[category] =
             (categoryTotals[category] || 0) + amount;
@@ -89,10 +121,8 @@ function updateSummary(analysis) {
 }
 
 function updateDonutChart(analysis) {
-    if (analysis.totalSpending === 0) {
-        donutChart.style.background =
-            "#e2e8f0";
-
+    if (analysis.totalSpending <= 0 || analysis.categories.length === 0) {
+        donutChart.style.background = "#e2e8f0";
         return;
     }
 
@@ -203,4 +233,16 @@ function displayAnalysis() {
     updateInsights(analysis);
 }
 
+window.addEventListener("storage", event => {
+    if (
+        event.key === storageKey ||
+        event.key === currencyKey ||
+        event.key === null
+    ) {
+        displayAnalysis();
+    }
+});
+
 displayAnalysis();
+
+console.log("SmartBudget Analysis connected!");
