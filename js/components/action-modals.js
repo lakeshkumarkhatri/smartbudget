@@ -9,6 +9,8 @@ function createModal() {
 
     const modal = document.createElement("div");
     modal.className = "sb-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
 
     overlay.appendChild(modal);
     document.body.appendChild(overlay);
@@ -23,6 +25,7 @@ function createModal() {
 export function showEditModal({ title, fields }) {
     return new Promise((resolve) => {
         const { overlay, modal } = createModal();
+        modal.setAttribute("aria-label", title);
 
         modal.innerHTML = `
             <div class="sb-modal-header">
@@ -52,13 +55,15 @@ export function showEditModal({ title, fields }) {
 
             const label = document.createElement("label");
             label.textContent = field.label;
+            label.htmlFor = `sb-field-${field.name}`;
 
             const input = document.createElement(
                 field.type === "select" ? "select" : "input"
             );
 
+            input.id = `sb-field-${field.name}`;
             input.name = field.name;
-            input.required = true;
+            input.required = field.required !== false;
 
             if (field.type === "select") {
                 field.options.forEach((option) => {
@@ -69,6 +74,20 @@ export function showEditModal({ title, fields }) {
                 });
             } else {
                 input.type = field.type || "text";
+
+                if (field.min !== undefined) {
+                    input.min = field.min;
+                }
+
+                if (field.max !== undefined) {
+                    input.max = field.max;
+                }
+
+                if (field.step !== undefined) {
+                    input.step = field.step;
+                } else if (input.type === "number") {
+                    input.step = "0.01";
+                }
             }
 
             input.value = field.value;
@@ -76,10 +95,20 @@ export function showEditModal({ title, fields }) {
             fieldsContainer.appendChild(group);
         });
 
+        function handleKeydown(event) {
+            if (event.key === "Escape") {
+                close(null);
+            }
+        }
+
         function close(result) {
+            document.removeEventListener("keydown", handleKeydown);
             overlay.remove();
             resolve(result);
         }
+
+        document.addEventListener("keydown", handleKeydown);
+        modal.querySelector("input, select").focus();
 
         modal.querySelector(".sb-modal-close")
             .addEventListener("click", () => close(null));
@@ -114,6 +143,7 @@ export function showEditModal({ title, fields }) {
 export function showDeleteModal(message) {
     return new Promise((resolve) => {
         const { overlay, modal } = createModal();
+        modal.setAttribute("aria-label", "Confirm Delete");
 
         modal.innerHTML = `
             <div class="sb-delete-icon">!</div>

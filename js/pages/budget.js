@@ -84,7 +84,15 @@ function updateCurrencyLabels() {
 function getStoredCategories() {
     try {
         const stored = JSON.parse(localStorage.getItem(categoriesKey));
-        return Array.isArray(stored) ? stored : [];
+        return Array.isArray(stored)
+            ? stored.filter(category =>
+                category &&
+                typeof category.name === "string" &&
+                category.name.trim() &&
+                Number.isFinite(Number(category.amount)) &&
+                Number(category.amount) >= 0
+            )
+            : [];
     } catch (error) {
         console.error("Unable to load budget categories:", error);
         return [];
@@ -199,7 +207,9 @@ function displayCategories() {
                         name: "amount",
                         label: `Planned Amount (${getCurrencyLabel()})`,
                         value: category.amount,
-                        type: "number"
+                        type: "number",
+                        min: 0.01,
+                        step: 0.01
                     }
                 ]
             });
@@ -215,6 +225,16 @@ function displayCategories() {
                 newAmount <= 0
             ) {
                 alert("Please enter a valid category name and amount.");
+                return;
+            }
+
+            const duplicateCategory = categories.some(function (item) {
+                return item !== category &&
+                    item.name.trim().toLocaleLowerCase() === newName.toLocaleLowerCase();
+            });
+
+            if (duplicateCategory) {
+                alert("Another budget category already uses this name.");
                 return;
             }
 
@@ -332,7 +352,8 @@ budgetForm.addEventListener("submit", function (event) {
     }
 
     const duplicateCategory = categories.some(function (category) {
-        return category.name.toLowerCase() === categoryName.toLowerCase();
+        return category.name.trim().toLocaleLowerCase() ===
+            categoryName.toLocaleLowerCase();
     });
 
     if (duplicateCategory) {
@@ -363,10 +384,16 @@ budgetForm.addEventListener("submit", function (event) {
 // ==========================================
 
 window.addEventListener("storage", function (event) {
-
     if (event.key === categoriesKey || event.key === null) {
         categories = getStoredCategories();
         displayCategories();
+        updateBudgetSummary();
+    }
+
+    if (event.key === budgetKey || event.key === null) {
+        monthlyBudget = event.key === null || event.newValue === null
+            ? defaultMonthlyBudget
+            : getStoredBudget();
         updateBudgetSummary();
     }
 

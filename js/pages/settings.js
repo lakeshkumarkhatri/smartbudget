@@ -151,6 +151,31 @@ function parseBackupValue(value) {
     return value;
 }
 
+function isValidDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return false;
+    }
+
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(`${value}T00:00:00`);
+
+    return date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day;
+}
+
+function isValidAmount(value, minimum) {
+    if (
+        typeof value !== "number" &&
+        (typeof value !== "string" || !value.trim())
+    ) {
+        return false;
+    }
+
+    const amount = Number(value);
+    return Number.isFinite(amount) && amount >= minimum;
+}
+
 function validateBackup(backup) {
     if (
         !backup ||
@@ -160,26 +185,73 @@ function validateBackup(backup) {
         return false;
     }
 
-    // Validate category, expense and savings arrays.
-    const arrayKeys = [
-        "budgetCategories",
-        "smartBudgetExpenses",
-        "smartBudgetSavings"
-    ];
+    try {
+        if (Object.hasOwn(backup, "budgetCategories") && backup.budgetCategories !== null) {
+            const categories = parseBackupValue(backup.budgetCategories);
 
-    for (const key of arrayKeys) {
-        if (
-            Object.hasOwn(backup, key) &&
-            backup[key] !== null
-        ) {
-            try {
-                if (!Array.isArray(parseBackupValue(backup[key]))) {
+            if (!Array.isArray(categories)) return false;
+
+            for (const category of categories) {
+                if (
+                    !category ||
+                    typeof category !== "object" ||
+                    Array.isArray(category) ||
+                    typeof category.name !== "string" ||
+                    !category.name.trim() ||
+                    !isValidAmount(category.amount, 0)
+                ) {
                     return false;
                 }
-            } catch {
+            }
+        }
+
+        if (Object.hasOwn(backup, "smartBudgetExpenses") && backup.smartBudgetExpenses !== null) {
+            const expenses = parseBackupValue(backup.smartBudgetExpenses);
+
+            if (
+                !Array.isArray(expenses) ||
+                expenses.some(expense =>
+                    !expense ||
+                    typeof expense !== "object" ||
+                    Array.isArray(expense) ||
+                    typeof expense.title !== "string" ||
+                    !expense.title.trim() ||
+                    typeof expense.category !== "string" ||
+                    !expense.category.trim() ||
+                    !isValidAmount(expense.amount, Number.MIN_VALUE) ||
+                    !isValidDate(expense.date)
+                )
+            ) {
                 return false;
             }
         }
+
+        if (Object.hasOwn(backup, "smartBudgetSavings") && backup.smartBudgetSavings !== null) {
+            const goals = parseBackupValue(backup.smartBudgetSavings);
+
+            if (
+                !Array.isArray(goals) ||
+                goals.some(goal =>
+                    !goal ||
+                    typeof goal !== "object" ||
+                    Array.isArray(goal) ||
+                    goal.id === undefined ||
+                    (typeof goal.id === "string"
+                        ? !goal.id.trim()
+                        : !Number.isFinite(goal.id)) ||
+                    typeof goal.name !== "string" ||
+                    !goal.name.trim() ||
+                    !isValidAmount(goal.target, Number.MIN_VALUE) ||
+                    !isValidAmount(goal.current, 0) ||
+                    Number(goal.current) > Number(goal.target) ||
+                    (goal.deadline !== undefined && goal.deadline !== "" && !isValidDate(goal.deadline))
+                )
+            ) {
+                return false;
+            }
+        }
+    } catch {
+        return false;
     }
 
     // Validate monthly budget.
@@ -187,9 +259,7 @@ function validateBackup(backup) {
         Object.hasOwn(backup, monthlyBudgetKey) &&
         backup[monthlyBudgetKey] !== null
     ) {
-        const budget = Number(backup[monthlyBudgetKey]);
-
-        if (!Number.isFinite(budget) || budget <= 0) {
+        if (!isValidAmount(backup[monthlyBudgetKey], Number.MIN_VALUE)) {
             return false;
         }
     }
@@ -207,7 +277,9 @@ function validateBackup(backup) {
                 typeof profile !== "object" ||
                 Array.isArray(profile) ||
                 typeof profile.name !== "string" ||
-                typeof profile.email !== "string"
+                !profile.name.trim() ||
+                typeof profile.email !== "string" ||
+                (profile.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email))
             ) {
                 return false;
             }
@@ -220,15 +292,51 @@ function validateBackup(backup) {
     if (
         Object.hasOwn(backup, currencyKey) &&
         backup[currencyKey] !== null &&
-        !Object.values(currencyNames).some(value =>
-            value.startsWith(String(backup[currencyKey]))
-        ) &&
         !["PKR", "USD", "EUR", "GBP"].includes(backup[currencyKey])
     ) {
         return false;
     }
 
     return true;
+}
+
+function applyBackup(backup) {
+    const previousValues = new Map(
+        allStorageKeys.map(key => [key, localStorage.getItem(key)])
+    );
+    const attemptedKeys = [];
+
+    try {
+        allStorageKeys.forEach(key => {
+            if (!Object.hasOwn(backup, key)) return;
+
+            attemptedKeys.push(key);
+            const value = backup[key];
+
+            if (value === null) {
+                localStorage.removeItem(key);
+            } else if (value !== undefined) {
+                localStorage.setItem(
+                    key,
+                    typeof value === "string" ? value : JSON.stringify(value)
+                );
+            }
+        });
+    } catch (error) {
+        try {
+            attemptedKeys.forEach(key => localStorage.removeItem(key));
+            attemptedKeys.forEach(key => {
+                const previousValue = previousValues.get(key);
+                if (previousValue !== null) {
+                    localStorage.setItem(key, previousValue);
+                }
+            });
+        } catch (rollbackError) {
+            console.error("Unable to restore SmartBudget data after import failure:", rollbackError);
+        }
+
+        throw error;
+    }
 }
 
 async function importBackup() {
@@ -251,20 +359,7 @@ async function importBackup() {
 
         if (!confirmed) return;
 
-        allStorageKeys.forEach(key => {
-            if (!Object.hasOwn(backup, key)) return;
-
-            const value = backup[key];
-
-            if (value === null) {
-                localStorage.removeItem(key);
-            } else if (value !== undefined) {
-                localStorage.setItem(
-                    key,
-                    typeof value === "string" ? value : JSON.stringify(value)
-                );
-            }
-        });
+        applyBackup(backup);
 
         loadProfile();
         loadCurrency();
@@ -308,6 +403,16 @@ exportDataBtn.addEventListener("click", exportData);
 importDataBtn.addEventListener("click", openImportPicker);
 importFile.addEventListener("change", importBackup);
 resetDataBtn.addEventListener("click", resetApplication);
+
+window.addEventListener("storage", event => {
+    if (event.key === profileKey || event.key === null) {
+        loadProfile();
+    }
+
+    if (event.key === currencyKey || event.key === null) {
+        loadCurrency();
+    }
+});
 
 // Initialize settings.
 loadProfile();
