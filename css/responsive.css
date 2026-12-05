@@ -26,6 +26,88 @@
 
 /* Mobile screens */
 
+@media (min-width: 769px) {
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .nav-link-icon {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 20px;
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .nav-link-label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .header {
+        justify-content: flex-start;
+        gap: var(--spacing-md);
+    }
+
+    .header-title {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .header .header-profile {
+        margin-left: auto;
+    }
+
+    .desktop-menu-toggle {
+        display: grid;
+    }
+
+    .app-container.sidebar-state-ready {
+        transition: grid-template-columns 220ms ease;
+    }
+
+    .app-container.sidebar-collapsed {
+        grid-template-columns: 84px minmax(0, 1fr);
+    }
+
+    .app-container.sidebar-collapsed .sidebar {
+        padding: var(--spacing-lg) 18px;
+    }
+
+    .app-container.sidebar-collapsed .sidebar-brand {
+        justify-content: center;
+        gap: 0;
+    }
+
+    .app-container.sidebar-collapsed .sidebar-brand h2,
+    .app-container.sidebar-collapsed .nav-link-label {
+        display: none;
+    }
+
+    .app-container.sidebar-collapsed .sidebar-nav {
+        align-items: center;
+    }
+
+    .app-container.sidebar-collapsed .nav-link {
+        width: 44px;
+        height: 44px;
+        justify-content: center;
+        gap: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+}
+
 @media (max-width: 768px) {
 
     .app-container {
@@ -34,6 +116,10 @@
         height: auto;
         min-height: 100vh;
         overflow: visible;
+    }
+
+    .app-container.sidebar-collapsed {
+        grid-template-columns: 1fr;
     }
 
     .mobile-header {
@@ -93,19 +179,6 @@
 
     .mobile-menu-toggle:focus-visible {
         outline-color: var(--surface-color);
-    }
-
-    .menu-icon {
-        width: 20px;
-        display: grid;
-        gap: 4px;
-    }
-
-    .menu-icon span {
-        height: 2px;
-        width: 100%;
-        border-radius: var(--radius-full);
-        background-color: currentColor;
     }
 
     .sidebar {

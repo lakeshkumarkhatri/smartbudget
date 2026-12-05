@@ -5,6 +5,7 @@
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     height: 100vh;
     overflow: hidden;
+    transition: none;
 }
 
 /* Main content wrapper */
