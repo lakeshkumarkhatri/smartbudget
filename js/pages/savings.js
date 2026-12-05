@@ -447,5 +447,3 @@ window.addEventListener("storage", event => {
 
 updateCurrencyLabels();
 displayGoals();
-
-console.log("SmartBudget Savings Goals connected!");

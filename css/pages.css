@@ -337,22 +337,6 @@
     line-height: 1.45;
 }
 
-/* Budget Planner Introduction */
-
-.page-intro {
-    margin-bottom: 24px;
-}
-
-.page-intro h2 {
-    font-size: var(--font-size-2xl);
-    margin-bottom: var(--spacing-xs);
-}
-
-.page-intro p {
-    color: var(--text-secondary);
-    font-size: 14px;
-}
-
 /* Budget Summary Cards */
 
 .budget-summary {
@@ -888,12 +872,6 @@
     height: 12px;
     border-radius: 50%;
 }
-
-.food-dot { background-color: var(--chart-food); }
-.transport-dot { background-color: var(--chart-transport); }
-.shopping-dot { background-color: var(--chart-shopping); }
-.bills-dot { background-color: var(--chart-bills); }
-.education-dot { background-color: var(--chart-education); }
 
 /* Spending Insights */
 
