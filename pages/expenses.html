@@ -20,7 +20,23 @@
     <div class="app-container">
 
         <!-- SIDEBAR -->
-        <aside class="sidebar">
+        <div class="mobile-header">
+            <div class="mobile-brand">
+                <div class="brand-icon">S</div>
+                <span>SmartBudget</span>
+            </div>
+            <button
+                type="button"
+                class="mobile-menu-toggle"
+                aria-label="Open navigation menu"
+                aria-controls="mobile-navigation"
+                aria-expanded="false"
+            >
+                <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+        </div>
+
+        <aside class="sidebar" id="mobile-navigation" aria-label="Primary navigation">
 
             <div class="sidebar-brand">
                 <div class="brand-icon">S</div>
@@ -173,6 +189,7 @@
     </div>
 
     <!-- EXPENSE JAVASCRIPT -->
+    <script type="module" src="../js/mobile-nav.js"></script>
     <script type="module" src="../js/pages/expenses.js"></script>
 
 </body>

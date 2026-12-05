@@ -1,5 +1,9 @@
 /* Tablet screens */
 
+.mobile-header {
+    display: none;
+}
+
 @media (max-width: 1024px) {
 
     .summary-cards {
@@ -27,18 +31,118 @@
     .app-container {
         grid-template-columns: 1fr;
         grid-template-rows: auto minmax(0, 1fr);
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    .mobile-header {
+        position: sticky;
+        top: 0;
+        z-index: 1100;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--spacing-md);
+        padding: 8px var(--spacing-md);
+        background-color: var(--primary-color);
+        color: var(--surface-color);
+    }
+
+    .mobile-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    .mobile-brand .brand-icon {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        color: var(--primary-color);
+        font-size: 19px;
+    }
+
+    .mobile-brand > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .mobile-menu-toggle {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: var(--radius-md);
+        background: transparent;
+        color: var(--surface-color);
+        cursor: pointer;
+    }
+
+    .mobile-menu-toggle:hover,
+    .mobile-menu-toggle[aria-expanded="true"] {
+        background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .mobile-menu-toggle:focus-visible {
+        outline-color: var(--surface-color);
+    }
+
+    .menu-icon {
+        width: 20px;
+        display: grid;
+        gap: 4px;
+    }
+
+    .menu-icon span {
+        height: 2px;
+        width: 100%;
+        border-radius: var(--radius-full);
+        background-color: currentColor;
     }
 
     .sidebar {
-        height: auto;
-        max-height: 50vh;
+        position: fixed;
+        z-index: 1000;
+        top: 60px;
+        left: 0;
+        width: min(86vw, 320px);
+        height: calc(100vh - 60px);
+        height: calc(100dvh - 60px);
+        padding: var(--spacing-md);
         border-right: none;
-        border-bottom: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--primary-active);
+        box-shadow: var(--shadow-modal);
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform var(--transition-fast), visibility var(--transition-fast);
+    }
+
+    .sidebar.is-open {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .sidebar-brand {
+        display: none;
+    }
+
+    .sidebar > .header-profile {
+        margin-bottom: var(--spacing-md);
+        background-color: var(--surface-color);
+        border-color: var(--border-color);
     }
 
     .sidebar-nav {
-        flex-direction: row;
-        flex-wrap: wrap;
+        flex-direction: column;
+        flex-wrap: nowrap;
     }
 
     .header {
@@ -51,10 +155,12 @@
 
     .main-wrapper {
         height: auto;
+        min-height: 0;
     }
 
     .main-content {
         padding: var(--spacing-md);
+        overflow: visible;
     }
 
     .summary-cards {
@@ -93,13 +199,36 @@
 
 @media (max-width: 480px) {
 
+    .header {
+        align-items: flex-start;
+    }
+
     .header-profile {
+        max-width: 100%;
         gap: 9px;
-        padding: 6px 9px;
+        padding: 6px 4px;
     }
 
     .header-title {
         flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .header-title h1 {
+        font-size: var(--font-size-2xl);
+    }
+
+    .header-profile .profile-info {
+        min-width: 0;
+        max-width: min(55vw, 220px);
+    }
+
+    .profile-info h4,
+    .profile-info span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .profile-avatar {
