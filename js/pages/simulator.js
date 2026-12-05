@@ -102,13 +102,38 @@ function getBudget() {
 // ==========================================
 
 function getExpenses() {
-    return getStoredData(expensesKey);
+    return getStoredData(expensesKey).filter(expense =>
+        expense &&
+        typeof expense === "object" &&
+        !Array.isArray(expense) &&
+        Number.isFinite(Number(expense.amount)) &&
+        Number(expense.amount) > 0
+    );
 }
 
 function getTotalExpenses() {
-    return getExpenses().reduce((total, expense) => {
-        return total + Number(expense.amount || 0);
-    }, 0);
+    const currentDate = new Date();
+
+    return getExpenses()
+        .filter(expense => {
+            if (
+                typeof expense.date !== "string" ||
+                !/^\d{4}-\d{2}-\d{2}$/.test(expense.date)
+            ) {
+                return false;
+            }
+
+            const date = new Date(`${expense.date}T00:00:00`);
+            const [year, month, day] = expense.date.split("-").map(Number);
+
+            return !Number.isNaN(date.getTime()) &&
+                date.getFullYear() === year &&
+                date.getMonth() === month - 1 &&
+                date.getDate() === day &&
+                date.getMonth() === currentDate.getMonth() &&
+                date.getFullYear() === currentDate.getFullYear();
+        })
+        .reduce((total, expense) => total + Number(expense.amount), 0);
 }
 
 // ==========================================
@@ -116,7 +141,22 @@ function getTotalExpenses() {
 // ==========================================
 
 function loadCategories() {
-    const categories = getStoredData(budgetCategoriesKey);
+    const categories = getStoredData(budgetCategoriesKey).filter(category =>
+        category &&
+        typeof category.name === "string" &&
+        category.name.trim()
+    );
+    const uniqueCategories = new Map();
+
+    categories.forEach(category => {
+        const name = category.name.trim();
+        const normalizedName = name.toLocaleLowerCase();
+
+        if (!uniqueCategories.has(normalizedName)) {
+            uniqueCategories.set(normalizedName, name);
+        }
+    });
+
     const previouslySelected = purchaseCategory.value;
 
     purchaseCategory.innerHTML = "";
@@ -127,18 +167,16 @@ function loadCategories() {
 
     purchaseCategory.appendChild(defaultOption);
 
-    categories.forEach(category => {
-        if (!category.name) return;
-
+    uniqueCategories.forEach(name => {
         const option = document.createElement("option");
 
-        option.value = category.name;
-        option.textContent = category.name;
+        option.value = name;
+        option.textContent = name;
 
         purchaseCategory.appendChild(option);
     });
 
-    if (categories.some(category => category.name === previouslySelected)) {
+    if (Array.from(uniqueCategories.values()).includes(previouslySelected)) {
         purchaseCategory.value = previouslySelected;
     }
 }

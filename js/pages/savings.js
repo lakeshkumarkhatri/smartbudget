@@ -82,7 +82,10 @@ function loadGoals() {
                 goal.id !== undefined &&
                 typeof goal.name === "string" &&
                 Number.isFinite(Number(goal.target)) &&
-                Number.isFinite(Number(goal.current))
+                Number(goal.target) > 0 &&
+                Number.isFinite(Number(goal.current)) &&
+                Number(goal.current) >= 0 &&
+                Number(goal.current) <= Number(goal.target)
             )
             : [];
     } catch (error) {
@@ -353,14 +356,16 @@ async function editGoal(id) {
                 label: `Target Amount (${currencyLabel})`,
                 type: "number",
                 value: String(goal.target),
-                min: 0.01
+                min: 0.01,
+                step: 0.01
             },
             {
                 name: "current",
                 label: `Current Savings (${currencyLabel})`,
                 type: "number",
                 value: String(goal.current),
-                min: 0
+                min: 0,
+                step: 0.01
             },
             {
                 name: "deadline",

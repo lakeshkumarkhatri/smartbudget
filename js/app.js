@@ -4,6 +4,8 @@ const monthlyBudgetKey = "smartBudgetMonthlyBudget";
 const expensesKey = "smartBudgetExpenses";
 const savingsKey = "smartBudgetSavings";
 const currencyKey = "smartBudgetCurrency";
+const profileKey = "smartBudgetProfile";
+const defaultMonthlyBudget = 100000;
 
 const dashboardBudget = document.getElementById("dashboardBudget");
 const dashboardExpenses = document.getElementById("dashboardExpenses");
@@ -26,6 +28,8 @@ const dashboardInsightBudget = document.getElementById("dashboardInsightBudget")
 const dashboardInsightBudgetDetail = document.getElementById("dashboardInsightBudgetDetail");
 const dashboardInsightSavings = document.getElementById("dashboardInsightSavings");
 const dashboardInsightSavingsDetail = document.getElementById("dashboardInsightSavingsDetail");
+const profileName = document.querySelector(".profile-info h4");
+const profileAvatar = document.querySelector(".profile-avatar");
 
 const chartColors = [
     "#2563eb",
@@ -51,9 +55,9 @@ function getStoredData(key) {
 function getMonthlyBudget() {
     const storedBudget = Number(localStorage.getItem(monthlyBudgetKey));
 
-    return Number.isFinite(storedBudget) && storedBudget >= 0
+    return Number.isFinite(storedBudget) && storedBudget > 0
         ? storedBudget
-        : 0;
+        : defaultMonthlyBudget;
 }
 
 function getCurrency() {
@@ -83,21 +87,41 @@ function formatCurrency(amount) {
     }).format(value);
 }
 
-function formatDate(dateString) {
+function isValidDateString(dateString) {
+    if (
+        typeof dateString !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(dateString)
+    ) {
+        return false;
+    }
+
+    const [year, month, day] = dateString.split("-").map(Number);
     const date = new Date(`${dateString}T00:00:00`);
 
-    return Number.isNaN(date.getTime())
-        ? String(dateString || "Date unavailable")
-        : date.toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-        });
+    return !Number.isNaN(date.getTime()) &&
+        date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day;
+}
+
+function formatDate(dateString) {
+    if (!isValidDateString(dateString)) {
+        return "Date unavailable";
+    }
+
+    return new Date(`${dateString}T00:00:00`).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
 }
 
 function getExpenseDateValue(expense) {
-    const date = new Date(`${expense.date}T00:00:00`).getTime();
-    return Number.isNaN(date) ? Number.NEGATIVE_INFINITY : date;
+    if (!isValidDateString(expense.date)) {
+        return Number.NEGATIVE_INFINITY;
+    }
+
+    return new Date(`${expense.date}T00:00:00`).getTime();
 }
 
 function renderSpendingOverview(categoryTotals, totalExpenses) {
@@ -290,18 +314,55 @@ function renderFinancialInsights(categoryTotals, savingsTotal, savingsTarget) {
     }
 }
 
+function renderProfile() {
+    if (!profileName || !profileAvatar) return;
+
+    let name = "SmartBudget User";
+
+    try {
+        const profile = JSON.parse(localStorage.getItem(profileKey));
+        if (profile && typeof profile.name === "string" && profile.name.trim()) {
+            name = profile.name.trim();
+        }
+    } catch (error) {
+        console.error("Unable to read profile from Local Storage:", error);
+    }
+
+    profileName.textContent = name;
+    profileAvatar.textContent = Array.from(name)[0].toLocaleUpperCase();
+}
+
 function calculateDashboard() {
     const expenses = getStoredData(expensesKey).filter(expense =>
         expense &&
         Number.isFinite(Number(expense.amount)) &&
         Number(expense.amount) > 0
     );
-    const savingsGoals = getStoredData(savingsKey);
+    const currentDate = new Date();
+    const monthlyExpenses = expenses.filter(expense => {
+        if (!isValidDateString(expense.date)) return false;
+
+        const date = new Date(`${expense.date}T00:00:00`);
+
+        return !Number.isNaN(date.getTime()) &&
+            date.getMonth() === currentDate.getMonth() &&
+            date.getFullYear() === currentDate.getFullYear();
+    });
+    const savingsGoals = getStoredData(savingsKey).filter(goal =>
+        goal &&
+        typeof goal === "object" &&
+        !Array.isArray(goal) &&
+        Number.isFinite(Number(goal.target)) &&
+        Number(goal.target) > 0 &&
+        Number.isFinite(Number(goal.current)) &&
+        Number(goal.current) >= 0 &&
+        Number(goal.current) <= Number(goal.target)
+    );
 
     const totalBudget = getMonthlyBudget();
 
     const categoryTotals = new Map();
-    const totalExpenses = expenses.reduce((total, expense) => {
+    const totalExpenses = monthlyExpenses.reduce((total, expense) => {
         const amount = Number(expense.amount);
         const category = String(expense.category || "Uncategorized");
 
@@ -345,6 +406,7 @@ function calculateDashboard() {
     renderBudgetProgress(totalBudget, totalExpenses, remainingBalance);
     renderRecentTransactions(expenses);
     renderFinancialInsights(categoryTotals, totalSavings, savingsTarget);
+    renderProfile();
 }
 
 calculateDashboard();
@@ -357,7 +419,8 @@ window.addEventListener("storage", function(event) {
             budgetKey,
             expensesKey,
             savingsKey,
-            currencyKey
+            currencyKey,
+            profileKey
         ].includes(event.key)
     ) {
         calculateDashboard();

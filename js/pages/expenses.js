@@ -166,7 +166,11 @@ function populateCategoryDropdowns() {
     populateCategorySelect(
         categoryFilter,
         "All Categories",
-        budgetCategories
+        budgetCategories.concat(
+            expenses
+                .filter(expense => expense && typeof expense.category === "string")
+                .map(expense => expense.category)
+        )
     );
 }
 
@@ -228,6 +232,29 @@ function saveExpenses() {
     localStorage.setItem(expensesKey, JSON.stringify(expenses));
 }
 
+function getValidExpenses() {
+    return expenses.filter(expense =>
+        expense &&
+        typeof expense === "object" &&
+        !Array.isArray(expense) &&
+        Number.isFinite(Number(expense.amount)) &&
+        Number(expense.amount) > 0
+    );
+}
+
+function isValidDateString(dateString) {
+    if (typeof dateString !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+        return false;
+    }
+
+    const [year, month, day] = dateString.split("-").map(Number);
+    const date = new Date(`${dateString}T00:00:00`);
+
+    return date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day;
+}
+
 // ==========================================
 // DISPLAY EXPENSES
 // ==========================================
@@ -238,7 +265,7 @@ function displayExpenses() {
     const searchText = expenseSearch.value.toLowerCase().trim();
     const selectedCategory = categoryFilter.value;
 
-    const filteredExpenses = expenses
+    const filteredExpenses = getValidExpenses()
         .map((expense, index) => ({ expense, index }))
         .filter(function(entry) {
             const matchesSearch =
@@ -274,10 +301,10 @@ function displayExpenses() {
         const row = document.createElement("tr");
 
         const titleCell = document.createElement("td");
-        titleCell.textContent = expense.title;
+        titleCell.textContent = expense.title || "Expense";
 
         const categoryCell = document.createElement("td");
-        categoryCell.textContent = expense.category;
+        categoryCell.textContent = expense.category || "Uncategorized";
 
         const dateCell = document.createElement("td");
         dateCell.textContent = formatDate(expense.date);
@@ -343,7 +370,9 @@ function displayExpenses() {
                         name: "amount",
                         label: `Amount (${currencyLabel})`,
                         value: expense.amount,
-                        type: "number"
+                        type: "number",
+                        min: 0.01,
+                        step: 0.01
                     },
                     {
                         name: "category",
@@ -409,6 +438,10 @@ function displayExpenses() {
 // ==========================================
 
 function formatDate(dateString) {
+    if (!isValidDateString(dateString)) {
+        return "Date unavailable";
+    }
+
     const date = new Date(dateString + "T00:00:00");
 
     return date.toLocaleDateString("en-GB", {
@@ -423,8 +456,9 @@ function formatDate(dateString) {
 // ==========================================
 
 function updateExpenseSummary() {
-    const totalExpenses = expenses.reduce(
-        (total, expense) => total + Number(expense.amount || 0),
+    const validExpenses = getValidExpenses();
+    const totalExpenses = validExpenses.reduce(
+        (total, expense) => total + Number(expense.amount),
         0
     );
 
@@ -433,8 +467,10 @@ function updateExpenseSummary() {
     const currentMonth = currentDate.getMonth();
     const currentYear = currentDate.getFullYear();
 
-    const monthlyExpenses = expenses
+    const monthlyExpenses = validExpenses
         .filter(function(expense) {
+            if (!isValidDateString(expense.date)) return false;
+
             const expenseDate = new Date(
                 expense.date + "T00:00:00"
             );
@@ -451,7 +487,7 @@ function updateExpenseSummary() {
 
     totalExpensesElement.textContent = formatCurrency(totalExpenses);
     monthlyExpensesElement.textContent = formatCurrency(monthlyExpenses);
-    transactionCountElement.textContent = expenses.length;
+    transactionCountElement.textContent = validExpenses.length;
 }
 
 // ==========================================
@@ -471,7 +507,7 @@ expenseForm.addEventListener("submit", function(event) {
         !Number.isFinite(amount) ||
         amount <= 0 ||
         category === "" ||
-        date === ""
+        !isValidDateString(date)
     ) {
         alert("Please fill in all fields with valid information.");
         return;
@@ -544,6 +580,7 @@ window.addEventListener("storage", function(event) {
 
             expenses = Array.isArray(storedExpenses) ? storedExpenses : [];
         } catch (error) {
+            console.error("Unable to load expenses:", error);
             expenses = [];
         }
 
