@@ -1,130 +1,105 @@
-# 💰 SmartBudget
+# SmartBudget
 
-### Student-First Financial Planning & Decision Support Web Application
+**Student-First Financial Planning and Decision Support Web Application**
 
-\<p align="center">
-&#x20; \<strong>Plan Smarter. Spend Wisely. Save Better.\</strong>
-\</p>
+SmartBudget is a frontend-only web application developed to help university students plan budgets, manage expenses, track savings goals, and make informed spending decisions.
 
-\<p align="center">
-&#x20; A simple, responsive, and interactive personal finance management application built for university students.
-\</p>
+Unlike a basic expense tracker, SmartBudget focuses on financial planning and decision-making. Its What-If Spending Simulator allows users to evaluate hypothetical purchases and understand their impact on the remaining budget before deciding whether to apply the purchase.
 
----
+## Project Objectives
 
-## 🌟 Overview
+- Create and manage a personal monthly budget.
+- Organize budget allocations by category.
+- Record, edit, delete, search, and filter expenses.
+- Monitor spending and remaining budget through a financial dashboard.
+- Simulate hypothetical purchases before making spending decisions.
+- Set savings goals and track contributions and progress.
+- Analyze spending patterns through category-wise breakdowns.
+- Manage personal profile and currency preferences.
+- Export and import financial data for backup and recovery.
+- Store application data locally in the browser.
 
-**SmartBudget** is a frontend-only financial planning and decision support web application developed to help university students manage their money more effectively.
+## Application Modules and Features
 
-Unlike a traditional expense tracker, SmartBudget goes beyond recording transactions. It provides tools for budgeting, expense management, savings tracking, spending analysis, and hypothetical purchase simulation.
+1. **Budget Planner**
+   - Set and update the monthly budget.
+   - Add, edit, and delete budget categories.
+   - Allocate funds to different categories.
+   - View total allocated funds and remaining budget.
+   - Validate category allocations against the monthly budget.
 
-Its **What-If Spending Simulator** helps users evaluate potential purchases and understand their impact on the remaining budget before deciding whether to make them.
+2. **Expense Manager**
+   - Add, edit, and delete expenses.
+   - Search expenses and filter them by category.
+   - Select categories created in the Budget Planner.
+   - View expense summaries and transaction records.
 
-## ✨ Key Features
+3. **Financial Dashboard**
+   - View monthly budget, expenses, remaining balance, and savings.
+   - Monitor budget progress and spending overview.
+   - View recent transactions.
+   - Display financial insights based on saved data.
 
-| Feature                | Description                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------ |
-| 📊 Financial Dashboard | View financial summaries, spending overview, budget progress, recent transactions, and insights. |
-| 💵 Budget Planner      | Set monthly budgets, manage categories, and monitor allocated and remaining funds.               |
-| 🧾 Expense Manager     | Add, edit, delete, search, and filter expense records.                                           |
-| 🔮 Spending Simulator  | Test hypothetical purchases and evaluate their impact on the available budget.                   |
-| 🎯 Savings Goals       | Create savings targets, add contributions, and track progress.                                   |
-| 📈 Spending Analysis   | Explore category-wise expenses and identify spending patterns.                                   |
-| ⚙️ Settings            | Manage profile information, currency preferences, and application data.                          |
-| 💾 Data Management     | Export and import JSON backups and reset application data.                                       |
+4. **What-If Spending Simulator**
+   - Simulate hypothetical purchases.
+   - Select an expense category and enter purchase details.
+   - View the potential impact on the available budget.
+   - Apply a simulation to save it as an actual expense.
+   - Reset a simulation without changing saved financial data.
 
-## 🖥️ Application Modules
+5. **Savings Goal Planner**
+   - Create and manage savings goals.
+   - Set target amounts and deadlines.
+   - Add savings contributions.
+   - Track current savings and goal progress.
+   - Edit and delete savings goals.
 
-### 1. 📊 Financial Dashboard
+6. **Spending Analysis**
+   - View total expenses and transaction counts.
+   - Identify the highest-spending category.
+   - Explore category-wise spending breakdowns.
+   - View spending insights based on recorded expenses.
 
-- Monthly budget, expenses, remaining balance, and savings summaries.
-- Spending overview and budget progress.
-- Recent transactions.
-- Smart financial insights based on saved data.
+7. **Settings and Data Management**
+   - Update profile information.
+   - Select a preferred display currency.
+   - Export financial data as a JSON backup.
+   - Import previously exported data.
+   - Reset application data with confirmation.
 
-### 2. 💵 Budget Planner
+8. **Local Data Storage**
+   - Persist application data using browser `localStorage`.
+   - Synchronize updates between application pages and browser tabs.
+   - Maintain data locally without requiring a backend or database.
 
-- Set and update the monthly budget.
-- Add, edit, and delete budget categories.
-- Allocate funds to different categories.
-- Monitor total allocations and remaining budget.
-- Validate allocations against the available monthly budget.
+## Technology Stack
 
-### 3. 🧾 Expense Manager
+- **HTML5** — Semantic structure and forms.
+- **CSS3** — Responsive layouts, Flexbox, Grid, and styling.
+- **Vanilla JavaScript (ES6+)** — Application logic and interactivity.
+- **DOM API and Events** — Dynamic interface updates and user interactions.
+- **localStorage and JSON** — Browser-local data persistence and backup management.
+- **Git and GitHub** — Version control and project collaboration.
 
-- Record new expenses.
-- Edit and delete existing transactions.
-- Search expenses.
-- Filter expenses by category.
-- Use categories created in the Budget Planner.
+The application does not require a backend, database, authentication system, or frontend framework.
 
-### 4. 🔮 What-If Spending Simulator
+## Supported Currencies
 
-- Simulate hypothetical purchases.
-- Select an expense category and enter purchase details.
-- Evaluate the potential impact on the available budget.
-- Apply a simulation to save it as an actual expense.
-- Reset simulations without modifying saved financial data.
+SmartBudget supports the following currency display options:
 
-### 5. 🎯 Savings Goal Planner
+- PKR — Pakistani Rupee (Rs.)
+- USD — US Dollar ($)
+- EUR — Euro (€)
+- GBP — British Pound (£)
 
-- Create and manage savings goals.
-- Set target amounts and deadlines.
-- Add savings contributions.
-- Monitor savings progress.
-- Edit and delete savings goals.
+**Note:** Currency selection changes the way monetary values are displayed. It does not perform real-time exchange-rate conversion or change the underlying stored amounts.
 
-### 6. 📈 Spending Analysis
-
-- View total expenses and transaction counts.
-- Identify the highest-spending category.
-- Explore category-wise spending breakdowns.
-- Review insights based on recorded expenses.
-
-### 7. ⚙️ Settings & Data Management
-
-- Update personal profile information.
-- Select preferred currency.
-- Export financial data as a JSON backup.
-- Import previously exported backups.
-- Reset application data with confirmation.
-
-## 🛠️ Technology Stack
-
-\<p>   \<img src="[https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge\&logo=html5\&logoColor=white)" alt="HTML5"/>   \<img src="[https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge\&logo=css3\&logoColor=white)" alt="CSS3"/>   \<img src="[https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge\&logo=javascript\&logoColor=black)" alt="JavaScript"/>   \<img src="[https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white](https://img.shields.io/badge/Git-F05032?style=for-the-badge\&logo=git\&logoColor=white)" alt="Git"/>   \<img src="[https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/GitHub-181717?style=for-the-badge\&logo=github\&logoColor=white)" alt="GitHub"/> \</p>
-
-| Technology                | Purpose                                        |
-| ------------------------- | ---------------------------------------------- |
-| HTML5                     | Semantic structure and forms                   |
-| CSS3                      | Responsive layouts, Flexbox, Grid, and styling |
-| Vanilla JavaScript (ES6+) | Application logic and interactivity            |
-| DOM API & Events          | Dynamic interface updates                      |
-| Local Storage             | Browser-local data persistence                 |
-| JSON                      | Data backup and restoration                    |
-| Git & GitHub              | Version control and collaboration              |
-
-**Architecture:** SmartBudget is a frontend-only application. It does not require a backend, database, authentication system, or frontend framework.
-
-## 💱 Supported Currencies
-
-SmartBudget supports four currency display options:
-
-| Currency        | Code | Display |
-| --------------- | ---- | ------- |
-| Pakistani Rupee | PKR  | Rs.     |
-| US Dollar       | USD  | $       |
-| Euro            | EUR  | €       |
-| British Pound   | GBP  | £       |
-
-> **Note:** Currency selection changes monetary display formatting only. It does not perform exchange-rate conversion or modify the underlying stored amounts.
-
-## 📁 Project Structure
+## Project Structure
 
 ```text
 smartbudget/
 │
 ├── assets/
-│
 ├── css/
 │   ├── reset.css
 │   ├── variables.css
@@ -138,7 +113,6 @@ smartbudget/
 ├── js/
 │   ├── components/
 │   │   └── action-modals.js
-│   │
 │   ├── pages/
 │   │   ├── budget.js
 │   │   ├── expenses.js
@@ -146,7 +120,6 @@ smartbudget/
 │   │   ├── savings.js
 │   │   ├── analysis.js
 │   │   └── settings.js
-│   │
 │   └── app.js
 │
 ├── pages/
@@ -162,82 +135,68 @@ smartbudget/
 └── README.md
 ```
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
-Before running SmartBudget, make sure you have:
-
 - A modern web browser.
-- [Visual Studio Code](https://code.visualstudio.com/).
-- VS Code **Live Server** extension.
+- Visual Studio Code.
+- VS Code Live Server extension.
 
-### Installation & Setup
+### Installation
 
-**1. Clone the repository**
+1. Clone the repository:
 
-```bash
-git clone <repository-url>
-```
+   ```bash
+   git clone <repository-url>
+   ```
 
-**2. Open the project**
+2. Open the project folder in Visual Studio Code.
 
-Open the cloned `smartbudget` folder in Visual Studio Code.
+3. Install the Live Server extension if it is not already installed.
 
-**3. Install Live Server**
+4. Open `index.html`.
 
-Install the Live Server extension from the VS Code Extensions marketplace.
+5. Right-click the file and select **Open with Live Server**.
 
-**4. Run the application**
-
-Open `index.html`, right-click, and select:
-
-```text
-Open with Live Server
-```
-
-**5. Explore SmartBudget**
-
-The application will open in your default browser.
+6. SmartBudget will open in your default browser.
 
 No additional package installation, backend setup, or database configuration is required.
 
-## 📖 How to Use
+## How to Use
 
-| Page           | What You Can Do                                   |
-| -------------- | ------------------------------------------------- |
-| Dashboard      | Monitor your overall financial position.          |
-| Budget Planner | Set your monthly budget and category allocations. |
-| Expenses       | Manage, search, and filter transactions.          |
-| Simulator      | Evaluate hypothetical purchases.                  |
-| Savings        | Create goals and track contributions.             |
-| Analysis       | Understand category-wise spending patterns.       |
-| Settings       | Manage your profile, currency, and data backups.  |
+1. **Dashboard:** View financial summaries, budget progress, recent transactions, and insights.
+2. **Budget Planner:** Set your monthly budget and manage category allocations.
+3. **Expenses:** Record and manage expenses, search transactions, and filter by category.
+4. **Simulator:** Test hypothetical purchases and decide whether to add them to actual expenses.
+5. **Savings:** Create savings goals, contribute amounts, and monitor progress.
+6. **Analysis:** Review spending patterns and category-wise expense breakdowns.
+7. **Settings:** Update profile information, change currency preferences, and manage data backups.
 
-## 🔐 Data Storage & Privacy
+## Data and Privacy
 
-SmartBudget uses browser `localStorage` to save application data.
+SmartBudget stores application data locally in the browser using `localStorage`.
 
 - Data remains available in the same browser and on the same device unless browser site data is cleared.
 - Data does not automatically synchronize across different devices or browsers.
-- Financial information can be exported as a JSON backup.
-- Previously exported backups can be imported.
-- Application data can be reset through Settings.
+- Users can export their financial information as a JSON backup.
+- Previously exported backups can be imported when needed.
+- Users can reset application data through the Settings page.
 
-Since SmartBudget is frontend-only, financial data is not automatically uploaded to a project server.
+Since the application is frontend-only, financial data is not automatically uploaded to a project server.
 
-## 🧪 Testing & Quality Assurance
+## Testing and Quality Assurance
 
-A project-wide QA audit was conducted to identify and resolve functional, integration, and interface issues.
+A project-wide quality assurance audit was conducted to identify and resolve functional, integration, and interface issues.
 
-### Testing Coverage
+Testing included:
 
 - All seven application pages.
-- Add, edit, and delete operations.
+- Add, edit, and delete operations for relevant records.
 - Budget allocation and expense calculations.
 - Category validation, search, and filtering.
 - Spending simulation and budget warnings.
-- Savings contributions and progress.
+- Savings goal contributions and progress.
 - Currency formatting across application pages.
 - Local Storage persistence and cross-tab synchronization.
 - Backup export, valid and invalid imports, and data reset.
@@ -245,34 +204,29 @@ A project-wide QA audit was conducted to identify and resolve functional, integr
 - Desktop, tablet, and mobile viewport layouts.
 - JavaScript syntax checks and Git diff validation.
 
-**Testing limitations:** Testing used one browser engine and simulated viewport sizes. Multiple browser engines, physical devices, and extreme storage or monetary conditions were not covered by the completed QA audit.
+**Testing limitations:** The QA audit used one browser engine and simulated viewport sizes. Testing across multiple browser engines, physical devices, and extreme storage or monetary conditions was outside the completed test scope.
 
-## 👥 Development Team
+## Development Team
 
-| Contributor      | Profile                                                                 |
-| ---------------- | ----------------------------------------------------------------------- |
-| **Lakesh Kumar** | [LinkedIn Profile](https://www.linkedin.com/in/lakesh-kumar/)           |
-| **Deepa Kumari** | [LinkedIn Profile](https://www.linkedin.com/in/deepa-kumari-6b8a06376/) |
+- **Lakesh Kumar** — [LinkedIn](https://www.linkedin.com/in/lakesh-kumar/)
+- **Deepa Kumari** — [LinkedIn](https://www.linkedin.com/in/deepa-kumari-6b8a06376/)
 
-## 🎓 Academic Information
+## Academic Information
 
-| Detail     | Information             |
-| ---------- | ----------------------- |
-| Project    | SmartBudget             |
-| Course     | Web Engineering         |
-| Program    | BS Software Engineering |
-| Semester   | Fall 2026               |
-| University | Sukkur IBA University   |
+- **Course:** Web Engineering
+- **Program:** BS Software Engineering
+- **Semester:** Fall 2026
+- **University:** Sukkur IBA University
 
-## 🏁 Project Status
+## Project Status
 
-\<p>   \<img src="[https://img.shields.io/badge/Project-Completed-2E8B57?style=for-the-badge](https://img.shields.io/badge/Project-Completed-2E8B57?style=for-the-badge)" alt="Project Completed"/> \</p>
+<badge color="success">Completed</badge>
 
-SmartBudget has been completed as a university Web Engineering course project.
+SmartBudget has been developed as a university Web Engineering course project. The application modules have been implemented and integrated, and project-wide testing and bug fixing have been completed.
 
-The application modules have been implemented and integrated, and project-wide testing, bug fixing, and final code cleanup have been completed.
+The final project includes budget management, expense tracking, financial analysis, savings goals, spending simulation, currency preferences, and local data backup functionality.
 
-## 🔮 Future Enhancements
+## Future Enhancements
 
 Potential future improvements include:
 
@@ -283,11 +237,3 @@ Potential future improvements include:
 - Real-time currency exchange-rate conversion.
 - Backend integration and optional cloud synchronization.
 - Additional accessibility and cross-browser improvements.
-
----
-
-\<p align="center">
-&#x20; \<strong>SmartBudget — Plan Smarter. Spend Wisely. Save Better.\</strong>
-&#x20; \<br/>
-&#x20; Developed with ❤️ as a Web Engineering University Project.
-\</p>
