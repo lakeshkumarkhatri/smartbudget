@@ -598,5 +598,3 @@ populateCategoryDropdowns();
 toggleNewCategoryInput();
 displayExpenses();
 updateExpenseSummary();
-
-console.log("SmartBudget Expense Manager connected!");

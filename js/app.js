@@ -426,5 +426,3 @@ window.addEventListener("storage", function(event) {
         calculateDashboard();
     }
 });
-
-console.log("SmartBudget Dashboard connected!");

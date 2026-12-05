@@ -244,5 +244,3 @@ window.addEventListener("storage", event => {
 });
 
 displayAnalysis();
-
-console.log("SmartBudget Analysis connected!");

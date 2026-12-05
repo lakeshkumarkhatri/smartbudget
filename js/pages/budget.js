@@ -412,5 +412,3 @@ window.addEventListener("storage", function (event) {
 updateCurrencyLabels();
 displayCategories();
 updateBudgetSummary();
-
-console.log("SmartBudget Budget Planner connected!");

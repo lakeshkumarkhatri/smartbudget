@@ -30,9 +30,6 @@
     --danger-border: #f0d1d2;
     --danger-border-hover: #e6b9bb;
     --danger-focus-ring: rgba(185, 80, 85, 0.25);
-    --warning-color: #a96d1f;
-    --warning-soft: #fff7e8;
-
     /* Spending chart colors */
     --chart-food: #286090;
     --chart-transport: #438269;
@@ -54,7 +51,6 @@
     --radius-sm: 6px;
     --radius-md: 8px;
     --radius-lg: 12px;
-    --radius-xl: 16px;
     --radius-full: 999px;
 
     /* Typography and interaction */
@@ -66,7 +62,6 @@
     --font-size-xl: 20px;
     --font-size-2xl: 24px;
     --font-size-3xl: 30px;
-    --font-weight-medium: 500;
     --font-weight-semibold: 600;
     --font-weight-bold: 700;
     --line-height-body: 1.55;
@@ -81,6 +76,5 @@
 
     /* Elevation */
     --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.025);
-    --shadow-popover: 0 8px 24px rgba(16, 24, 40, 0.1);
     --shadow-modal: 0 16px 40px rgba(15, 23, 42, 0.16);
 }

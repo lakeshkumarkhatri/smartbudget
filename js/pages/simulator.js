@@ -332,5 +332,3 @@ window.addEventListener("storage", event => {
 updateCurrencyLabel();
 loadCategories();
 resetResults();
-
-console.log("SmartBudget Spending Simulator connected!");
