@@ -71,14 +71,14 @@
                     </p>
                 </div>
 
-                <div class="header-profile">
+                <a href="pages/settings.html" class="header-profile">
                     <div class="profile-avatar">L</div>
 
                     <div class="profile-info">
                         <h4>SmartBudget User</h4>
                         <span>Personal Account</span>
                     </div>
-                </div>
+                </a>
 
             </header>
 
@@ -118,6 +118,111 @@
                         </div>
 
                     </div>
+
+                    <section class="dashboard-grid" aria-label="Financial dashboard details">
+
+                        <section class="dashboard-panel" aria-labelledby="spending-overview-title">
+                            <div class="dashboard-panel-header">
+                                <div>
+                                    <h3 id="spending-overview-title">Spending Overview</h3>
+                                    <p>Expenses by category</p>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-chart-layout">
+                                <div class="dashboard-donut" id="dashboardSpendingChart" role="img"
+                                    aria-label="No expenses recorded">
+                                    <div class="dashboard-donut-center">
+                                        <strong id="dashboardChartTotal">Rs. 0</strong>
+                                        <span>Total spent</span>
+                                    </div>
+                                </div>
+                                <ul class="dashboard-category-legend" id="dashboardCategoryLegend"
+                                    aria-label="Spending by category"></ul>
+                            </div>
+                            <p class="dashboard-empty" id="dashboardSpendingEmpty" hidden>
+                                Add expenses to see your spending breakdown.
+                            </p>
+                        </section>
+
+                        <section class="dashboard-panel" aria-labelledby="budget-progress-title">
+                            <div class="dashboard-panel-header">
+                                <div>
+                                    <h3 id="budget-progress-title">Budget Progress</h3>
+                                    <p>Monthly spending against your budget</p>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-budget-summary">
+                                <div class="dashboard-budget-metric">
+                                    <span>Allocated budget</span>
+                                    <strong id="dashboardAllocatedBudget">Rs. 0</strong>
+                                </div>
+                                <div class="dashboard-budget-metric">
+                                    <span>Total expenses</span>
+                                    <strong id="dashboardProgressExpenses">Rs. 0</strong>
+                                </div>
+                                <div class="dashboard-budget-metric">
+                                    <span>Remaining balance</span>
+                                    <strong id="dashboardProgressBalance">Rs. 0</strong>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-budget-track" id="dashboardBudgetTrack" role="progressbar"
+                                aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                <div class="dashboard-budget-fill" id="dashboardBudgetFill"></div>
+                            </div>
+                            <p class="dashboard-budget-note" id="dashboardBudgetProgressLabel">
+                                Set a monthly budget to track your progress.
+                            </p>
+                        </section>
+
+                        <section class="dashboard-panel" aria-labelledby="recent-transactions-title">
+                            <div class="dashboard-panel-header">
+                                <div>
+                                    <h3 id="recent-transactions-title">Recent Transactions</h3>
+                                    <p>Your latest expenses</p>
+                                </div>
+                                <a class="dashboard-panel-link" href="pages/expenses.html">View all expenses</a>
+                            </div>
+
+                            <ul class="dashboard-transaction-list" id="dashboardRecentTransactions"></ul>
+                        </section>
+
+                        <section class="dashboard-panel" aria-labelledby="financial-insights-title">
+                            <div class="dashboard-panel-header">
+                                <div>
+                                    <h3 id="financial-insights-title">Smart Financial Insights</h3>
+                                    <p>A quick read on your finances</p>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-insights-grid">
+                                <article class="dashboard-insight-card">
+                                    <h4>Top spending category</h4>
+                                    <p class="dashboard-insight-value" id="dashboardInsightCategory">No spending yet</p>
+                                    <p class="dashboard-insight-detail" id="dashboardInsightCategoryAmount">
+                                        Add an expense to reveal your highest category.
+                                    </p>
+                                </article>
+                                <article class="dashboard-insight-card">
+                                    <h4>Budget usage</h4>
+                                    <p class="dashboard-insight-value" id="dashboardInsightBudget">—</p>
+                                    <p class="dashboard-insight-detail" id="dashboardInsightBudgetDetail">
+                                        Set a monthly budget to track usage.
+                                    </p>
+                                </article>
+                                <article class="dashboard-insight-card">
+                                    <h4>Savings progress</h4>
+                                    <p class="dashboard-insight-value" id="dashboardInsightSavings">—</p>
+                                    <p class="dashboard-insight-detail" id="dashboardInsightSavingsDetail">
+                                        Create a savings goal to track progress.
+                                    </p>
+                                </article>
+                            </div>
+                        </section>
+
+                    </section>
 
                 </section>
 

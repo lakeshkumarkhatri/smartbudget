@@ -207,11 +207,19 @@ function displayGoals() {
                 </button>
 
                 <button type="button" class="edit-category-btn">
-                    ✎ Edit
+                    <svg class="action-button-icon" viewBox="0 0 16 16"
+                        aria-hidden="true" focusable="false">
+                        <path d="m10.8 3.2 2 2M3 13l.7-3 7.7-7.7a1.4 1.4 0 0 1 2 2l-7.7 7.7L3 13Z"></path>
+                    </svg>
+                    <span>Edit</span>
                 </button>
 
                 <button type="button" class="delete-category-btn">
-                    ♲ Delete
+                    <svg class="action-button-icon" viewBox="0 0 16 16"
+                        aria-hidden="true" focusable="false">
+                        <path d="M3.5 4.5h9M6 4.5V3h4v1.5m2 0-.5 8.5h-7L4 4.5m2.5 2.5v4m3-4v4"></path>
+                    </svg>
+                    <span>Delete</span>
                 </button>
             </div>
         `;

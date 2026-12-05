@@ -259,7 +259,10 @@ async function importBackup() {
             if (value === null) {
                 localStorage.removeItem(key);
             } else if (value !== undefined) {
-                localStorage.setItem(key, String(value));
+                localStorage.setItem(
+                    key,
+                    typeof value === "string" ? value : JSON.stringify(value)
+                );
             }
         });
 

@@ -43,26 +43,38 @@ function getCurrency() {
         : "PKR";
 }
 
+function getCurrencyLabel() {
+    const currency = getCurrency();
+    return currency === "PKR" ? "Rs." : currency;
+}
+
 function formatCurrency(amount) {
+    const value = Number(amount) || 0;
+    const currency = getCurrency();
+
+    if (currency === "PKR") {
+        return `Rs. ${new Intl.NumberFormat("en-US", {
+            maximumFractionDigits: 2
+        }).format(value)}`;
+    }
+
     return new Intl.NumberFormat("en", {
         style: "currency",
-        currency: getCurrency(),
+        currency,
         maximumFractionDigits: 2
-    }).format(Number(amount) || 0);
+    }).format(value);
 }
 
 function updateCurrencyLabels() {
-    const currency = getCurrency();
+    const currencyLabel = getCurrencyLabel();
 
     if (budgetCurrencyCode) {
-        budgetCurrencyCode.textContent = currency;
+        budgetCurrencyCode.textContent = currencyLabel;
     }
 
     if (categoryCurrencyCode) {
-        categoryCurrencyCode.textContent = currency;
+        categoryCurrencyCode.textContent = currencyLabel;
     }
-
-    // Update the edit modal currency label on future edits.
 }
 
 // ==========================================
@@ -148,12 +160,24 @@ function displayCategories() {
         const editButton = document.createElement("button");
         editButton.type = "button";
         editButton.classList.add("edit-category-btn");
-        editButton.textContent = "✎ Edit";
+        editButton.innerHTML = `
+            <svg class="action-button-icon" viewBox="0 0 16 16"
+                aria-hidden="true" focusable="false">
+                <path d="m10.8 3.2 2 2M3 13l.7-3 7.7-7.7a1.4 1.4 0 0 1 2 2l-7.7 7.7L3 13Z"></path>
+            </svg>
+            <span>Edit</span>
+        `;
 
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
         deleteButton.classList.add("delete-category-btn");
-        deleteButton.textContent = "♲ Delete";
+        deleteButton.innerHTML = `
+            <svg class="action-button-icon" viewBox="0 0 16 16"
+                aria-hidden="true" focusable="false">
+                <path d="M3.5 4.5h9M6 4.5V3h4v1.5m2 0-.5 8.5h-7L4 4.5m2.5 2.5v4m3-4v4"></path>
+            </svg>
+            <span>Delete</span>
+        `;
 
         actions.append(amount, editButton, deleteButton);
         categoryItem.append(details, actions);
@@ -173,7 +197,7 @@ function displayCategories() {
                     },
                     {
                         name: "amount",
-                        label: `Planned Amount (${getCurrency()})`,
+                        label: `Planned Amount (${getCurrencyLabel()})`,
                         value: category.amount,
                         type: "number"
                     }
@@ -339,6 +363,12 @@ budgetForm.addEventListener("submit", function (event) {
 // ==========================================
 
 window.addEventListener("storage", function (event) {
+
+    if (event.key === categoriesKey || event.key === null) {
+        categories = getStoredCategories();
+        displayCategories();
+        updateBudgetSummary();
+    }
 
     if (event.key === currencyKey || event.key === null) {
         updateCurrencyLabels();

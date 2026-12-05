@@ -53,12 +53,6 @@
             <!-- MAIN CONTENT -->
             <main class="main-content">
 
-                <!-- PAGE INTRODUCTION -->
-                <section class="page-intro">
-                    <h2>Expense Manager</h2>
-                    <p>Track and manage your daily expenses.</p>
-                </section>
-
                 <!-- EXPENSE SUMMARY -->
                 <section class="expense-summary">
 
@@ -103,13 +97,16 @@
                             <label for="expenseCategory">Category</label>
                             <select id="expenseCategory" required>
                                 <option value="">Select Category</option>
-                                <option value="Food">Food</option>
-                                <option value="Transport">Transport</option>
-                                <option value="Shopping">Shopping</option>
-                                <option value="Bills">Bills</option>
-                                <option value="Education">Education</option>
-                                <option value="Other">Other</option>
                             </select>
+                        </div>
+
+                        <div class="form-group new-expense-category-group" id="newExpenseCategoryGroup" hidden>
+                            <label for="newExpenseCategory">New Category Name</label>
+                            <input
+                                type="text"
+                                id="newExpenseCategory"
+                                placeholder="Enter category name"
+                            >
                         </div>
 
                         <div class="form-group">
@@ -138,12 +135,6 @@
 
                             <select id="categoryFilter">
                                 <option value="">All Categories</option>
-                                <option value="Food">Food</option>
-                                <option value="Transport">Transport</option>
-                                <option value="Shopping">Shopping</option>
-                                <option value="Bills">Bills</option>
-                                <option value="Education">Education</option>
-                                <option value="Other">Other</option>
                             </select>
 
                         </div>

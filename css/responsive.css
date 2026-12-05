@@ -3,7 +3,19 @@
 @media (max-width: 1024px) {
 
     .summary-cards {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .budget-summary,
+    .expense-summary,
+    .simulator-summary,
+    .savings-summary,
+    .analysis-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-insights-grid {
+        grid-template-columns: 1fr;
     }
 
 }
@@ -14,10 +26,12 @@
 
     .app-container {
         grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
     }
 
     .sidebar {
-        min-height: auto;
+        height: auto;
+        max-height: 50vh;
         border-right: none;
         border-bottom: 1px solid var(--border-color);
     }
@@ -28,19 +42,49 @@
     }
 
     .header {
-        min-height: 70px;
+        min-height: var(--header-height);
         height: auto;
-        padding: 15px;
-        gap: 12px;
+        padding: var(--spacing-md);
+        gap: var(--spacing-sm);
         flex-wrap: wrap;
     }
 
+    .main-wrapper {
+        height: auto;
+    }
+
     .main-content {
-        padding: 16px;
+        padding: var(--spacing-md);
     }
 
     .summary-cards {
         grid-template-columns: 1fr;
+    }
+
+    .budget-summary,
+    .expense-summary,
+    .simulator-summary,
+    .savings-summary,
+    .analysis-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .category-item {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: var(--spacing-sm);
+    }
+
+    .category-actions {
+        flex-wrap: wrap;
+    }
+
+    .dashboard-insights-grid {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     }
 
 }
@@ -50,11 +94,48 @@
 @media (max-width: 480px) {
 
     .header-profile {
-        display: none;
+        gap: 9px;
+        padding: 6px 9px;
+    }
+
+    .header-title {
+        flex: 1 1 100%;
+    }
+
+    .profile-avatar {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        font-size: 14px;
+    }
+
+    .profile-info h4 {
+        font-size: 12px;
+    }
+
+    .profile-info span {
+        font-size: 11px;
     }
 
     .summary-card h2 {
         font-size: 19px;
+    }
+
+    .dashboard-panel {
+        padding: var(--card-padding-mobile);
+    }
+
+    .dashboard-chart-layout {
+        grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.2fr);
+        gap: 14px;
+    }
+
+    .dashboard-insights-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-transaction {
+        gap: 10px;
     }
 
 }
@@ -80,7 +161,7 @@
 
     .budget-form-section,
     .budget-categories {
-        padding: 18px;
+        padding: var(--card-padding-mobile);
     }
 
 }
@@ -101,7 +182,7 @@
 
     .expense-form-section,
     .expense-list-section {
-        padding: 18px;
+        padding: var(--card-padding-mobile);
     }
 
     .expense-filters {
@@ -136,7 +217,7 @@
 
     .simulator-form-section,
     .simulation-results {
-        padding: 18px;
+        padding: var(--card-padding-mobile);
     }
 
     .simulation-actions button {
@@ -161,7 +242,7 @@
 
     .savings-form-section,
     .active-goals-section {
-        padding: 18px;
+        padding: var(--card-padding-mobile);
     }
 
     .goal-amount {
@@ -198,7 +279,7 @@
 
     .category-breakdown-section,
     .spending-insights-section {
-        padding: 18px;
+        padding: var(--card-padding-mobile);
     }
 
 }
@@ -206,7 +287,7 @@
 @media (max-width: 768px) {
 
     .settings-section {
-        padding: 18px;
+        padding: var(--card-padding-mobile);
     }
 
     .settings-form {
