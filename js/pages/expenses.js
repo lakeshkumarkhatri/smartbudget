@@ -10,11 +10,15 @@ import {
 
 const currencyKey = "smartBudgetCurrency";
 const expensesKey = "smartBudgetExpenses";
+const categoriesKey = "budgetCategories";
+const otherCategoryValue = "__new_category__";
 
 const expenseForm = document.getElementById("expenseForm");
 const expenseTitleInput = document.getElementById("expenseTitle");
 const expenseAmountInput = document.getElementById("expenseAmount");
 const expenseCategoryInput = document.getElementById("expenseCategory");
+const newExpenseCategoryGroup = document.getElementById("newExpenseCategoryGroup");
+const newExpenseCategoryInput = document.getElementById("newExpenseCategory");
 const expenseDateInput = document.getElementById("expenseDate");
 
 const expenseSearch = document.getElementById("expenseSearch");
@@ -80,6 +84,146 @@ try {
     console.error("Unable to load expenses:", error);
 }
 
+function getUniqueCategoryNames(names) {
+    const uniqueNames = new Map();
+
+    names.forEach(function(name) {
+        if (typeof name !== "string") return;
+
+        const trimmedName = name.trim();
+        const normalizedName = trimmedName.toLocaleLowerCase();
+
+        if (trimmedName && !uniqueNames.has(normalizedName)) {
+            uniqueNames.set(normalizedName, trimmedName);
+        }
+    });
+
+    return Array.from(uniqueNames.values());
+}
+
+function loadBudgetCategories() {
+    try {
+        const storedCategories = localStorage.getItem(categoriesKey);
+
+        if (storedCategories === null) return [];
+
+        const parsedCategories = JSON.parse(storedCategories);
+
+        if (!Array.isArray(parsedCategories)) {
+            console.error("Unable to load budget categories: expected an array.");
+            return [];
+        }
+
+        const names = parsedCategories
+            .filter(category => category && typeof category.name === "string")
+            .map(category => category.name);
+
+        return getUniqueCategoryNames(names);
+    } catch (error) {
+        console.error("Unable to load budget categories:", error);
+        return [];
+    }
+}
+
+let budgetCategories = loadBudgetCategories();
+
+function populateCategorySelect(select, placeholder, names, includeOther = false) {
+    const selectedValue = select.value;
+    const placeholderOption = document.createElement("option");
+
+    placeholderOption.value = "";
+    placeholderOption.textContent = placeholder;
+    select.replaceChildren(placeholderOption);
+
+    getUniqueCategoryNames(names).forEach(function(name) {
+        const option = document.createElement("option");
+
+        option.value = name;
+        option.textContent = name;
+        select.appendChild(option);
+    });
+
+    if (includeOther) {
+        const otherOption = document.createElement("option");
+
+        otherOption.value = otherCategoryValue;
+        otherOption.textContent = "Other (add new category)";
+        select.appendChild(otherOption);
+    }
+
+    if (Array.from(select.options).some(option => option.value === selectedValue)) {
+        select.value = selectedValue;
+    }
+}
+
+function populateCategoryDropdowns() {
+    populateCategorySelect(
+        expenseCategoryInput,
+        "Select Category",
+        budgetCategories,
+        true
+    );
+    populateCategorySelect(
+        categoryFilter,
+        "All Categories",
+        budgetCategories
+    );
+}
+
+function toggleNewCategoryInput() {
+    const isOtherCategory = expenseCategoryInput.value === otherCategoryValue;
+
+    newExpenseCategoryGroup.hidden = !isOtherCategory;
+    newExpenseCategoryInput.required = isOtherCategory;
+
+    if (!isOtherCategory) {
+        newExpenseCategoryInput.value = "";
+    }
+}
+
+function ensureBudgetCategory(categoryName) {
+    try {
+        const storedCategories = localStorage.getItem(categoriesKey);
+        const categoryRecords = storedCategories === null
+            ? []
+            : JSON.parse(storedCategories);
+
+        if (!Array.isArray(categoryRecords)) {
+            throw new TypeError("Expected budget categories to be an array.");
+        }
+
+        const normalizedName = categoryName.toLocaleLowerCase();
+        const existingCategory = categoryRecords.find(function(category) {
+            return category &&
+                typeof category.name === "string" &&
+                category.name.trim().toLocaleLowerCase() === normalizedName;
+        });
+
+        if (existingCategory) {
+            budgetCategories = loadBudgetCategories();
+            populateCategoryDropdowns();
+            return existingCategory.name.trim();
+        }
+
+        categoryRecords.push({
+            name: categoryName,
+            amount: 0
+        });
+
+        localStorage.setItem(
+            categoriesKey,
+            JSON.stringify(categoryRecords)
+        );
+
+        budgetCategories = loadBudgetCategories();
+        populateCategoryDropdowns();
+        return categoryName;
+    } catch (error) {
+        console.error("Unable to save new budget category:", error);
+        return null;
+    }
+}
+
 function saveExpenses() {
     localStorage.setItem(expensesKey, JSON.stringify(expenses));
 }
@@ -94,16 +238,25 @@ function displayExpenses() {
     const searchText = expenseSearch.value.toLowerCase().trim();
     const selectedCategory = categoryFilter.value;
 
-    const filteredExpenses = expenses.filter(function(expense) {
-        const matchesSearch =
-            String(expense.title || "").toLowerCase().includes(searchText);
+    const filteredExpenses = expenses
+        .map((expense, index) => ({ expense, index }))
+        .filter(function(entry) {
+            const matchesSearch =
+                String(entry.expense.title || "").toLowerCase().includes(searchText);
 
-        const matchesCategory =
-            selectedCategory === "" ||
-            expense.category === selectedCategory;
+            const matchesCategory =
+                selectedCategory === "" ||
+                entry.expense.category === selectedCategory;
 
-        return matchesSearch && matchesCategory;
-    });
+            return matchesSearch && matchesCategory;
+        })
+        .sort(function(first, second) {
+            const dateOrder = String(second.expense.date || "")
+                .localeCompare(String(first.expense.date || ""));
+
+            return dateOrder || second.index - first.index;
+        })
+        .map(entry => entry.expense);
 
     if (filteredExpenses.length === 0) {
         const row = document.createElement("tr");
@@ -138,12 +291,24 @@ function displayExpenses() {
         const editButton = document.createElement("button");
         editButton.type = "button";
         editButton.classList.add("edit-category-btn");
-        editButton.textContent = "✎ Edit";
+        editButton.innerHTML = `
+            <svg class="action-button-icon" viewBox="0 0 16 16"
+                aria-hidden="true" focusable="false">
+                <path d="m10.8 3.2 2 2M3 13l.7-3 7.7-7.7a1.4 1.4 0 0 1 2 2l-7.7 7.7L3 13Z"></path>
+            </svg>
+            <span>Edit</span>
+        `;
 
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
         deleteButton.classList.add("delete-category-btn");
-        deleteButton.textContent = "♲ Delete";
+        deleteButton.innerHTML = `
+            <svg class="action-button-icon" viewBox="0 0 16 16"
+                aria-hidden="true" focusable="false">
+                <path d="M3.5 4.5h9M6 4.5V3h4v1.5m2 0-.5 8.5h-7L4 4.5m2.5 2.5v4m3-4v4"></path>
+            </svg>
+            <span>Delete</span>
+        `;
 
         actionsCell.append(editButton, deleteButton);
 
@@ -161,6 +326,9 @@ function displayExpenses() {
         editButton.addEventListener("click", async function() {
             const currencyLabel =
                 getCurrency() === "PKR" ? "Rs." : getCurrency();
+            const expenseCategoryOptions = getUniqueCategoryNames(
+                budgetCategories.concat(expense.category)
+            );
 
             const result = await showEditModal({
                 title: "Edit Expense",
@@ -182,14 +350,7 @@ function displayExpenses() {
                         label: "Category",
                         value: expense.category,
                         type: "select",
-                        options: [
-                            "Food",
-                            "Transport",
-                            "Shopping",
-                            "Bills",
-                            "Education",
-                            "Other"
-                        ]
+                        options: expenseCategoryOptions
                     },
                     {
                         name: "date",
@@ -302,7 +463,7 @@ expenseForm.addEventListener("submit", function(event) {
 
     const title = expenseTitleInput.value.trim();
     const amount = Number(expenseAmountInput.value);
-    const category = expenseCategoryInput.value;
+    let category = expenseCategoryInput.value;
     const date = expenseDateInput.value;
 
     if (
@@ -314,6 +475,22 @@ expenseForm.addEventListener("submit", function(event) {
     ) {
         alert("Please fill in all fields with valid information.");
         return;
+    }
+
+    if (category === otherCategoryValue) {
+        const newCategoryName = newExpenseCategoryInput.value.trim();
+
+        if (newCategoryName === "") {
+            alert("Please enter a name for the new category.");
+            return;
+        }
+
+        category = ensureBudgetCategory(newCategoryName);
+
+        if (category === null) {
+            alert("Unable to save the new category. Please check your budget categories and try again.");
+            return;
+        }
     }
 
     const newExpense = {
@@ -331,6 +508,7 @@ expenseForm.addEventListener("submit", function(event) {
     updateExpenseSummary();
 
     expenseForm.reset();
+    toggleNewCategoryInput();
 });
 
 // ==========================================
@@ -339,12 +517,19 @@ expenseForm.addEventListener("submit", function(event) {
 
 expenseSearch.addEventListener("input", displayExpenses);
 categoryFilter.addEventListener("change", displayExpenses);
+expenseCategoryInput.addEventListener("change", toggleNewCategoryInput);
 
 // ==========================================
 // CURRENCY CHANGE LISTENER
 // ==========================================
 
 window.addEventListener("storage", function(event) {
+    if (event.key === categoriesKey || event.key === null) {
+        budgetCategories = loadBudgetCategories();
+        populateCategoryDropdowns();
+        displayExpenses();
+    }
+
     if (event.key === currencyKey || event.key === null) {
         updateCurrencyLabels();
         displayExpenses();
@@ -372,6 +557,8 @@ window.addEventListener("storage", function(event) {
 // ==========================================
 
 updateCurrencyLabels();
+populateCategoryDropdowns();
+toggleNewCategoryInput();
 displayExpenses();
 updateExpenseSummary();
 

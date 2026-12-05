@@ -128,6 +128,10 @@ export function showDeleteModal(message) {
                 </button>
 
                 <button type="button" class="sb-btn sb-btn-danger">
+                    <svg class="action-button-icon" viewBox="0 0 16 16"
+                        aria-hidden="true" focusable="false">
+                        <path d="M3.5 4.5h9M6 4.5V3h4v1.5m2 0-.5 8.5h-7L4 4.5m2.5 2.5v4m3-4v4"></path>
+                    </svg>
                     Delete
                 </button>
             </div>
