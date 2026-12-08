@@ -1,3 +1,10 @@
+import { renderNavigation } from "./components/navigation.js";
+
+const navigationMount = document.querySelector("[data-shared-navigation]");
+if (navigationMount) {
+    renderNavigation(navigationMount);
+}
+
 const menuButton = document.querySelector(".mobile-menu-toggle");
 const sidebar = document.querySelector(".sidebar");
 const appContainer = document.querySelector(".app-container");

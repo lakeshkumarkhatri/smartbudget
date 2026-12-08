@@ -112,7 +112,8 @@ smartbudget/
 │
 ├── js/
 │   ├── components/
-│   │   └── action-modals.js
+│   │   ├── action-modals.js
+│   │   └── navigation.js
 │   ├── pages/
 │   │   ├── budget.js
 │   │   ├── expenses.js
