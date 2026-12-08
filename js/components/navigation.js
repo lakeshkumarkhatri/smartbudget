@@ -52,7 +52,7 @@ export function renderNavigation(mount) {
     menuButton.type = "button";
     menuButton.className = "mobile-menu-toggle";
     menuButton.setAttribute("aria-label", "Open navigation menu");
-    menuButton.setAttribute("aria-controls", "mobile-navigation");
+    menuButton.setAttribute("aria-controls", "primary-navigation");
     menuButton.setAttribute("aria-expanded", "false");
 
     menuIcon.className = "menu-icon";
@@ -64,7 +64,7 @@ export function renderNavigation(mount) {
     mobileHeader.appendChild(menuButton);
 
     sidebar.className = "sidebar";
-    sidebar.id = "mobile-navigation";
+    sidebar.id = "primary-navigation";
     sidebar.setAttribute("aria-label", "Primary navigation");
     sidebar.appendChild(createBrand("sidebar-brand", dashboardPath, true));
 

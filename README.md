@@ -121,6 +121,7 @@ smartbudget/
 │   │   ├── savings.js
 │   │   ├── analysis.js
 │   │   └── settings.js
+│   ├── navigation-controller.js
 │   └── app.js
 │
 ├── pages/
