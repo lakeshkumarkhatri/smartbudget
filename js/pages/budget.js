@@ -248,7 +248,7 @@ function displayCategories() {
             progress.appendChild(progressSummary);
         }
 
-        details.append(heading, description, progress);
+        details.append(heading, description);
 
         const actions = document.createElement("div");
         actions.classList.add("category-actions");
@@ -279,7 +279,7 @@ function displayCategories() {
         `;
 
         actions.append(amount, editButton, deleteButton);
-        categoryItem.append(details, actions);
+        categoryItem.append(details, actions, progress);
         categoryList.appendChild(categoryItem);
 
         // EDIT CATEGORY

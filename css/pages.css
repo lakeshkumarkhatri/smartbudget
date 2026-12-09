@@ -410,9 +410,11 @@
 }
 
 .category-item {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    column-gap: var(--spacing-md);
+    row-gap: var(--spacing-sm);
     padding: var(--spacing-md) 0;
     border-bottom: 1px solid var(--border-color);
 }
@@ -437,13 +439,12 @@
 }
 
 .budget-category-details {
-    flex: 1;
     min-width: 0;
 }
 
 .category-progress {
-    max-width: 520px;
-    margin-top: 10px;
+    grid-column: 1 / -1;
+    width: 100%;
 }
 
 .category-progress-summary {
