@@ -244,29 +244,6 @@ function displayCategories() {
             progressFill.classList.toggle("is-over-budget", isOverBudget);
             progressTrack.appendChild(progressFill);
             progress.append(progressSummary, progressTrack);
-
-            if (isOverBudget) {
-                const overrun = document.createElement("div");
-                overrun.classList.add("category-progress-overrun");
-                const overrunPercentage = Number((percentage - 100).toFixed(1));
-
-                const overrunLabel = document.createElement("span");
-                overrunLabel.textContent =
-                    `${formatPercentage(overrunPercentage)} over budget`;
-
-                const overrunTrack = document.createElement("div");
-                overrunTrack.classList.add("category-progress-overrun-track");
-                overrunTrack.setAttribute("aria-hidden", "true");
-
-                const overrunFill = document.createElement("div");
-                overrunFill.classList.add("category-progress-overrun-fill");
-                overrunFill.style.width =
-                    `${Math.min(overrunPercentage, 100)}%`;
-
-                overrunTrack.appendChild(overrunFill);
-                overrun.append(overrunLabel, overrunTrack);
-                progress.appendChild(overrun);
-            }
         } else {
             progress.appendChild(progressSummary);
         }
