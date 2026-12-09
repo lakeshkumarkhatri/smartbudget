@@ -253,8 +253,8 @@
     }
 
     .category-item {
+        grid-template-columns: minmax(0, 1fr);
         align-items: flex-start;
-        flex-wrap: wrap;
         gap: var(--spacing-sm);
     }
 
