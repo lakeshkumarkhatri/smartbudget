@@ -436,6 +436,76 @@
     font-size: var(--font-size-base);
 }
 
+.budget-category-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.category-progress {
+    max-width: 520px;
+    margin-top: 10px;
+}
+
+.category-progress-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+}
+
+.category-progress-summary strong {
+    flex-shrink: 0;
+    font-size: var(--font-size-xs);
+}
+
+.category-progress-summary strong.is-over-budget {
+    color: var(--danger-color);
+}
+
+.category-progress-track,
+.category-progress-overrun-track {
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--progress-track-color);
+    border-radius: var(--radius-full);
+}
+
+.category-progress-track {
+    height: 8px;
+    margin-top: 6px;
+}
+
+.category-progress-fill {
+    height: 100%;
+    background-color: var(--primary-color);
+    border-radius: inherit;
+    transition: width 0.3s ease;
+}
+
+.category-progress-fill.is-over-budget,
+.category-progress-overrun-fill {
+    background-color: var(--danger-color);
+}
+
+.category-progress-overrun {
+    display: grid;
+    gap: 4px;
+    margin-top: 5px;
+    color: var(--danger-color);
+    font-size: var(--font-size-xs);
+}
+
+.category-progress-overrun-track {
+    height: 3px;
+}
+
+.category-progress-overrun-fill {
+    height: 100%;
+    border-radius: inherit;
+}
+
 /* Expense Summary */
 
 .expense-summary {
