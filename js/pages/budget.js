@@ -11,6 +11,7 @@ import {
 const budgetKey = "smartBudgetMonthlyBudget";
 const categoriesKey = "budgetCategories";
 const currencyKey = "smartBudgetCurrency";
+const expensesKey = "smartBudgetExpenses";
 
 const defaultMonthlyBudget = 100000;
 
@@ -65,6 +66,12 @@ function formatCurrency(amount) {
     }).format(value);
 }
 
+function formatPercentage(value) {
+    return `${new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 1
+    }).format(value)}%`;
+}
+
 function updateCurrencyLabels() {
     const currencyLabel = getCurrencyLabel();
 
@@ -114,6 +121,32 @@ function getStoredBudget() {
         : defaultMonthlyBudget;
 }
 
+function getMonthlyExpenses() {
+    try {
+        const stored = JSON.parse(localStorage.getItem(expensesKey));
+
+        if (!Array.isArray(stored)) {
+            return [];
+        }
+
+        const currentDate = new Date();
+        const currentMonth = `${currentDate.getFullYear()}-${String(
+            currentDate.getMonth() + 1
+        ).padStart(2, "0")}`;
+
+        return stored.filter(expense =>
+            expense &&
+            typeof expense.category === "string" &&
+            String(expense.date || "").startsWith(currentMonth) &&
+            Number.isFinite(Number(expense.amount)) &&
+            Number(expense.amount) > 0
+        );
+    } catch (error) {
+        console.error("Unable to load expenses:", error);
+        return [];
+    }
+}
+
 let categories = getStoredCategories();
 let monthlyBudget = getStoredBudget();
 let totalAllocated = 0;
@@ -136,6 +169,17 @@ function saveMonthlyBudget() {
 function displayCategories() {
 
     categoryList.innerHTML = "";
+    const monthlyExpenses = getMonthlyExpenses();
+    const spendingByCategory = new Map();
+
+    monthlyExpenses.forEach(expense => {
+        const categoryName = expense.category.trim().toLocaleLowerCase();
+        spendingByCategory.set(
+            categoryName,
+            (spendingByCategory.get(categoryName) || 0) +
+                Number(expense.amount)
+        );
+    });
 
     if (categories.length === 0) {
         const emptyMessage = document.createElement("p");
@@ -150,14 +194,84 @@ function displayCategories() {
         categoryItem.classList.add("category-item");
 
         const details = document.createElement("div");
+        details.classList.add("budget-category-details");
 
         const heading = document.createElement("h4");
         heading.textContent = category.name;
 
         const description = document.createElement("p");
-        description.textContent = "Monthly allocation";
+        description.textContent = "Monthly category spending";
 
-        details.append(heading, description);
+        const spent =
+            spendingByCategory.get(category.name.trim().toLocaleLowerCase()) || 0;
+        const hasBudget = Number(category.amount) > 0;
+        const percentage = hasBudget
+            ? (spent / Number(category.amount)) * 100
+            : null;
+        const isOverBudget = percentage !== null && percentage > 100;
+
+        const progress = document.createElement("div");
+        progress.classList.add("category-progress");
+
+        const progressSummary = document.createElement("div");
+        progressSummary.classList.add("category-progress-summary");
+
+        const spentAmount = document.createElement("span");
+        spentAmount.textContent = hasBudget
+            ? `Spent ${formatCurrency(spent)} of ${formatCurrency(category.amount)}`
+            : `Spent ${formatCurrency(spent)} - No budget set`;
+
+        const percentageLabel = document.createElement("strong");
+        percentageLabel.textContent = hasBudget
+            ? `${formatPercentage(percentage)} used`
+            : "No budget";
+        percentageLabel.classList.toggle("is-over-budget", isOverBudget);
+
+        progressSummary.append(spentAmount, percentageLabel);
+
+        if (hasBudget) {
+            const progressTrack = document.createElement("div");
+            progressTrack.classList.add("category-progress-track");
+            progressTrack.setAttribute("role", "img");
+            progressTrack.setAttribute(
+                "aria-label",
+                `${formatPercentage(percentage)} of ${category.name} budget used`
+            );
+
+            const progressFill = document.createElement("div");
+            progressFill.classList.add("category-progress-fill");
+            progressFill.style.width = `${Math.min(percentage, 100)}%`;
+            progressFill.classList.toggle("is-over-budget", isOverBudget);
+            progressTrack.appendChild(progressFill);
+            progress.append(progressSummary, progressTrack);
+
+            if (isOverBudget) {
+                const overrun = document.createElement("div");
+                overrun.classList.add("category-progress-overrun");
+                const overrunPercentage = Number((percentage - 100).toFixed(1));
+
+                const overrunLabel = document.createElement("span");
+                overrunLabel.textContent =
+                    `${formatPercentage(overrunPercentage)} over budget`;
+
+                const overrunTrack = document.createElement("div");
+                overrunTrack.classList.add("category-progress-overrun-track");
+                overrunTrack.setAttribute("aria-hidden", "true");
+
+                const overrunFill = document.createElement("div");
+                overrunFill.classList.add("category-progress-overrun-fill");
+                overrunFill.style.width =
+                    `${Math.min(overrunPercentage, 100)}%`;
+
+                overrunTrack.appendChild(overrunFill);
+                overrun.append(overrunLabel, overrunTrack);
+                progress.appendChild(overrun);
+            }
+        } else {
+            progress.appendChild(progressSummary);
+        }
+
+        details.append(heading, description, progress);
 
         const actions = document.createElement("div");
         actions.classList.add("category-actions");
@@ -401,6 +515,10 @@ window.addEventListener("storage", function (event) {
         updateCurrencyLabels();
         displayCategories();
         updateBudgetSummary();
+    }
+
+    if (event.key === expensesKey || event.key === null) {
+        displayCategories();
     }
 
 });
